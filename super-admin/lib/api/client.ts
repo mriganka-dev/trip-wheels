@@ -37,35 +37,6 @@ async function attemptTokenRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
-let autoLoginPromise: Promise<boolean> | null = null;
-
-async function attemptDevAutoLogin(): Promise<boolean> {
-  if (autoLoginPromise) {
-    return autoLoginPromise;
-  }
-
-  autoLoginPromise = (async () => {
-    try {
-      const response = await fetch("/api/v1/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          emailOrPhone: "admin@tripwheels.com",
-          password: "AdminPass123",
-        }),
-      });
-      return response.ok;
-    } catch {
-      return false;
-    } finally {
-      autoLoginPromise = null;
-    }
-  })();
-
-  return autoLoginPromise;
-}
-
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -99,18 +70,14 @@ export async function apiClient<T>(
     const refreshed = await attemptTokenRefresh();
     if (refreshed) {
       response = await fetch(normalizedPath, fetchOptions);
-    } else {
-      // Auto-authenticate with admin credentials in development environment
-      const devLoggedIn = await attemptDevAutoLogin();
-      if (devLoggedIn) {
-        response = await fetch(normalizedPath, fetchOptions);
-      } else {
-        if (typeof window !== "undefined") {
-          const currentPath = window.location.pathname;
-          if (!currentPath.startsWith("/login")) {
-            window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
-          }
-        }
+    } else if (typeof window !== "undefined") {
+      const currentPath = window.location.pathname;
+      const isPublicAuthRoute =
+        currentPath.startsWith("/login") ||
+        currentPath.startsWith("/forgot-password") ||
+        currentPath.startsWith("/reset-password");
+      if (!isPublicAuthRoute) {
+        window.location.assign(`/login?next=${encodeURIComponent(currentPath)}`);
       }
     }
   }
