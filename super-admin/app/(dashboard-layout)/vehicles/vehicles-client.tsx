@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Car } from "lucide-react";
+import { Bike, Car } from "lucide-react";
 import { DataTable } from "@/components/common/data-table";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -75,7 +75,11 @@ export function VehiclesClient() {
               />
             ) : (
               <div className="h-10 w-14 rounded-md border border-border bg-muted flex items-center justify-center shrink-0">
-                <Car className="size-4 text-muted-foreground" />
+                {v.type === "bike" ? (
+                  <Bike className="size-4 text-muted-foreground" />
+                ) : (
+                  <Car className="size-4 text-muted-foreground" />
+                )}
               </div>
             )}
             <div className="flex flex-col">

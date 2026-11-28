@@ -20,9 +20,9 @@ export default function Layout({
         style={{ "--sidebar-width-icon": "52px" } as React.CSSProperties}
       >
         <AppSidebar />
-        <SidebarInset className="outline outline-border m-2 rounded-none! overflow-hidden">
+        <SidebarInset className="outline outline-border m-2 rounded-none! h-[calc(100svh-1rem)] overflow-hidden flex flex-col">
           <Header />
-          <div className="flex flex-1 flex-col gap-4 p-4">
+          <div className="flex flex-1 flex-col gap-4 p-4 overflow-y-auto">
             <div className={cn("w-full mx-auto", "container")}>
               <div className=" min-h-[calc(100vh-140px)]">
                 <RouteErrorBoundary title="Page error">{children}</RouteErrorBoundary>

@@ -25,8 +25,8 @@ export default function Header() {
   const currentTitle = getPageTitleForPath(pathname);
 
   return (
-    <header className="sticky top-0 z-10 bg-background border-b border-border">
-      <div className="flex items-center justify-between px-4 py-2.5 gap-4">
+    <header className="sticky top-0 z-10 h-14 bg-background border-b border-border flex items-center">
+      <div className="flex w-full items-center justify-between px-4 gap-4">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="ghost"

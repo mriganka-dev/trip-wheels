@@ -48,7 +48,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       className="sidebar-box **:data-[slot=sidebar-inner]:bg-sidebar **:data-[slot=sidebar-inner]:border **:data-[slot=sidebar-inner]:border-sidebar-border"
       {...props}
     >
-      <SidebarHeader className="p-3 group-data-[state=collapsed]:px-2.5 flex flex-row items-center justify-between border-b border-sidebar-border">
+      <SidebarHeader className="h-14 px-3 group-data-[state=collapsed]:px-2.5 flex flex-row items-center justify-between border-b border-sidebar-border">
         <FullLogo />
       </SidebarHeader>
 
@@ -113,16 +113,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {user?.email || "Administrator"}
             </span>
           </div>
-        </div>
-        <div className="px-1 pt-1 text-[11px] text-muted-foreground group-data-[state=collapsed]:hidden">
-          <a
-            href="https://shadcndashboard.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground underline-offset-2 hover:underline"
-          >
-            Shadcn Dashboard
-          </a>
         </div>
       </SidebarFooter>
     </Sidebar>
