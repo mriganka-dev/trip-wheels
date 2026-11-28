@@ -1,26 +1,10 @@
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TodayClient } from "./today-client";
 
 export const metadata: Metadata = {
   title: "Today",
 };
 
-export default function Page() {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Today</h1>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Today</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            This page is built in a later step.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
-  );
+export default function TodayPage() {
+  return <TodayClient />;
 }
