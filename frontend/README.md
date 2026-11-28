@@ -1,13 +1,15 @@
 # Trip Wheels Frontend
 
-Trip Wheels is a self-drive vehicle rental marketplace for Northeast India (Assam, Meghalaya, Arunachal Pradesh). This repository contains the Next.js 16 App Router customer-facing web application and Progressive Web App (PWA).
+Trip Wheels is a self-drive bike and car rental marketplace for travelers at destinations across India. This repository contains the Next.js 16 App Router customer-facing web application and Progressive Web App (PWA).
 
 ## Core Principles
 
-- Brand Palette: Single primary brand tone (`#1F5C4D`, `--brand`), warm paper surfaces (`#F7F2E8`, `--paper`), card backgrounds (`#FFFFFF`, `--surface`), and muted borders (`#E2DACB`, `--line`).
-- Typography: Fraunces serif for expressive editorial headings and Public Sans for crisp legibility.
-- Visual Language: Solid, tactile borders and flat paper surfaces. Clean opaque panels without translucent overlays or stock photography, and no emojis anywhere in the user interface.
-- Payment Model: Offline only. All rental and deposit payments are settled directly between travelers and vehicle owners at vehicle pickup via cash or UPI.
+- Visual Identity: Crisp white background (`#FFFFFF`, `--background`), soft grey card surfaces (`#F3F4F6`, `--surface`), bold ink text (`#111111`, `--ink`), and clean dividers (`#E4E6EB`, `--line`).
+- Brand Palette: Vivid brand blue (`#1650E0`, `--brand`) with pressed state (`#1040B8`, `--brand-dark`) and quiet highlights (`#E7EEFD`, `--brand-tint`). Yellow accent (`#FFC800`, `--accent`) restricted strictly to the hero secondary button, pickup map dot, and review rating stars.
+- Typography: Plus Jakarta Sans geometric sans-serif for headings and body text, with tight tracking and high contrast.
+- Visual Language: Large rounded hero container (32 px radius), solid white search panels with soft elevation (24 px radius), and soft grey cards without borders or shadows. Clean opaque panels without gradients, translucent glassmorphism, or decorative glows.
+- Payment Model: Offline only. All rental payments are settled directly between travelers and vehicle owners or agents at vehicle pickup. There is no online payment or checkout flow.
+- Punctuation and Tone: Strict Indian English. No emojis and no em dashes or en dashes anywhere in user interface, code, comments, or documentation.
 
 ## Prerequisites
 
@@ -19,7 +21,6 @@ Trip Wheels is a self-drive vehicle rental marketplace for Northeast India (Assa
 
 The Continue with Google button is a plain link to the backend route (/api/v1/auth/google). No external Google script or SDK is loaded in the browser, and no new environment variables are added to the frontend. The button displays the official Google brand icon located at public/images/google-g.svg with an automatic text-only fallback if the file is missing. New Google customers are guided to the Complete your profile page (/complete-profile) to save their 10-digit mobile number before submitting booking requests.
 
-
 ## Getting Started
 
 1. Install dependencies:
@@ -30,8 +31,7 @@ The Continue with Google button is a plain link to the backend route (/api/v1/au
 2. Configure environment variables in `.env.local`:
    ```env
    NEXT_PUBLIC_APP_URL=http://localhost:3000
-   BACKEND_URL=http://localhost:4000
-   NEXT_PUBLIC_VAPID_PUBLIC_KEY=
+   BACKEND_URL=http://localhost:8000
    ```
 
 3. Run the development server:
@@ -57,18 +57,17 @@ The Continue with Google button is a plain link to the backend route (/api/v1/au
 ```
 frontend/
 ├── app/                      # Next.js App Router structure
-│   ├── (auth)/               # Auth routes (login, register, verify-otp, forgot-password)
+│   ├── (auth)/               # Auth routes (login, register, verify-email, forgot-password)
 │   ├── (customer)/           # Authenticated customer views (bookings, issues, profile)
-│   ├── (dev)/                # Development-only tools (styleguide with production guard)
 │   ├── (public)/             # Public pages (home, destinations, search, vehicles, terms)
-│   ├── api/                  # API proxy routes and push subscriptions
+│   ├── layout.tsx            # Global app layout
+│   ├── globals.css           # Design tokens and base styles
 │   ├── manifest.ts           # Dynamic Web App Manifest
 │   ├── robots.ts             # Robots.txt crawler directives
 │   └── sitemap.ts            # Dynamic XML sitemap generator
 ├── components/               # Domain-driven React components
 │   ├── auth/                 # Authentication forms and OTP fields
 │   ├── booking/              # Booking timeline, checklists, and summary cards
-│   ├── destinations/         # Destination galleries and highlights
 │   ├── layout/               # Header, mobile navigation drawer, and footer
 │   ├── reviews/              # Star rating inputs and review submission cards
 │   ├── search/               # Search bar, date range pickers, and filter drawer
@@ -77,6 +76,7 @@ frontend/
 ├── lib/                      # Core logic and shared utilities
 │   ├── api/                  # Typed API clients and endpoints
 │   ├── constants.ts          # Central constants and business rules
+│   ├── env.ts                # Environment variable reader and validator
 │   ├── format.ts             # Currency, date, and string formatting helpers
 │   ├── push.ts               # Web Push subscription management
 │   └── query-keys.ts         # TanStack Query cache keys
@@ -97,47 +97,3 @@ To solve this cleanly:
 - Client code calls relative paths such as `/api/v1/vehicles` or `/api/v1/auth/login`.
 - Next.js rewrites defined in `next.config.ts` route these requests to `${BACKEND_URL}/api/v1/*`.
 - Cookies, authorization headers, and session tokens are preserved without browser CORS interference.
-
-## How to Generate PWA Icons
-
-The project includes an automated script using `sharp` and `png-to-ico` to generate responsive icons from a single vector source:
-
-```bash
-npm run generate:icons
-```
-
-This outputs:
-- `public/icons/icon-192x192.png`
-- `public/icons/icon-512x512.png`
-- `public/icons/icon-maskable-512x512.png`
-- `public/apple-touch-icon.png`
-- `public/favicon.ico`
-
-## How to Test Web Push Locally
-
-1. Generate a VAPID key pair on the backend or with the `web-push` CLI:
-   ```bash
-   npx web-push generate-vapid-keys
-   ```
-
-2. Add the public key to your `.env.local`:
-   ```env
-   NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_public_vapid_key_here
-   ```
-
-3. In the browser, navigate to your Profile page (`/profile`) and toggle on Notifications.
-4. When prompted by the browser, click "Allow".
-5. The frontend subscribes to the browser PushManager, converts the subscription payload, and posts it to `/api/v1/notifications/push-subscriptions`.
-6. Use the backend test script or curl to send a push payload with title, body, and action URL. The service worker in `public/sw.js` will catch the push event and show a native notification.
-
-## Production Build and Quality Verification
-
-Run the full validation suite locally before deploying:
-
-```bash
-npm run check:style
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
