@@ -6,7 +6,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -39,14 +38,12 @@ export default function Profile() {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-0.5">
-            <p className="text-sm font-medium leading-none">{displayName}</p>
-            <p className="text-xs text-muted-foreground truncate">
-              {user?.email || "Administrator"}
-            </p>
-          </div>
-        </DropdownMenuLabel>
+        <div className="px-2 py-1.5 flex flex-col space-y-0.5">
+          <p className="text-sm font-medium leading-none">{displayName}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {user?.email || "Administrator"}
+          </p>
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/profile" />}>
           <User className="size-4 mr-2" />
