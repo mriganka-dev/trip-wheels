@@ -17,25 +17,25 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="py-20">
+    <main className="py-24">
       <Container size="narrow">
-        <div className="rounded-md border border-(--line) bg-(--surface) p-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-(--negative)">
+        <div className="text-center">
+          <p className="text-sm font-semibold tracking-wider text-(--negative)">
             Error
           </p>
-          <h1 className="mt-2 text-2xl font-bold font-display text-(--ink)">
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-(--ink)">
             Something went wrong
           </h1>
-          <p className="mt-2 text-sm text-(--ink-soft) max-w-md mx-auto">
+          <p className="mt-3 text-base text-(--ink-soft) max-w-md mx-auto">
             {error.message || "An unexpected error occurred while loading this page."}
           </p>
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <Button variant="secondary" size="sm" onClick={() => reset()}>
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <Button variant="primary" onClick={() => reset()} withArrow>
               Try again
             </Button>
             <Link
               href="/"
-              className="inline-flex items-center justify-center font-medium rounded-md px-3 py-1.5 text-xs text-(--ink) hover:bg-(--brand-tint) transition-colors"
+              className="inline-flex items-center justify-center font-medium text-sm h-14 px-6 rounded-[14px] border border-(--line) bg-white text-(--ink) hover:bg-(--surface) transition-colors"
             >
               Go to home
             </Link>

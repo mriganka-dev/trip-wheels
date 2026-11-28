@@ -9,7 +9,7 @@ import {
   type CompleteProfileFormData,
 } from "@/lib/validations/auth";
 import { completeProfile } from "@/lib/api/auth";
-import { ApiError, isApiError } from "@/lib/api/client";
+import { isApiError } from "@/lib/api/client";
 import { getSafeRedirectUrl } from "@/lib/safe-redirect";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";

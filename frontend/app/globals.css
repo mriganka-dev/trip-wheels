@@ -1,39 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #F7F2E8;
-  --surface: #FFFFFF;
-  --ink: #1F2A28;
-  --ink-soft: #5B6663;
-  --line: #E2DACB;
-  --brand: #1F5C4D;
-  --brand-dark: #174A3E;
-  --brand-tint: #E3EEE9;
-  --warning: #A8691A;
-  --negative: #B3362E;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --background: #FFFFFF;
+  --surface: #F3F4F6;
+  --panel: #FFFFFF;
+  --ink: #111111;
+  --ink-soft: #5F6672;
+  --line: #E4E6EB;
+  --brand: #1650E0;
+  --brand-dark: #1040B8;
+  --brand-tint: #E7EEFD;
+  --accent: #FFC800;
+  --on-accent: #111111;
+  --warning: #B45309;
+  --negative: #C62828;
+  --radius-hero: 32px;
+  --radius-card: 24px;
+  --radius-button: 14px;
+  --radius-control: 12px;
+  --shadow-panel: 0 16px 48px rgba(17, 17, 17, 0.08);
+  --font-sans: "Plus Jakarta Sans", sans-serif;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
+  --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-warning: var(--warning);
   --color-negative: var(--negative);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
+  --radius-hero: var(--radius-hero);
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+  --radius-control: var(--radius-control);
+  --shadow-panel: var(--shadow-panel);
+  --font-sans: var(--font-sans);
 }
 
 body {
-  background-color: var(--paper);
+  background-color: var(--background);
   color: var(--ink);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-sans), sans-serif;
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -45,9 +59,11 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-sans), sans-serif;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 a {

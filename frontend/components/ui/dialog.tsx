@@ -21,11 +21,12 @@ export function DialogContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-150" />
+      {/* Flat dark overlay at 30 percent opacity */}
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30 transition-opacity duration-150" />
       <DialogPrimitive.Content
         className={clsx(
           "fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
-          "rounded-md border border-(--line) bg-(--surface) p-6 text-(--ink) shadow-md",
+          "rounded-[24px] bg-white p-6 sm:p-8 text-(--ink) shadow-[var(--shadow-panel)]",
           "transition-all duration-150 focus:outline-hidden",
           className
         )}
@@ -34,7 +35,7 @@ export function DialogContent({
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             {title && (
-              <DialogPrimitive.Title className="text-lg font-semibold font-display text-(--ink)">
+              <DialogPrimitive.Title className="text-xl font-bold tracking-tight text-(--ink)">
                 {title}
               </DialogPrimitive.Title>
             )}
@@ -45,7 +46,7 @@ export function DialogContent({
             )}
           </div>
           <DialogPrimitive.Close
-            className="rounded p-1 text-(--ink-soft) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-(--brand)"
+            className="rounded-[12px] p-2 text-(--ink-soft) hover:text-(--ink) hover:bg-(--surface) focus-visible:outline-2 focus-visible:outline-(--brand)"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -56,4 +57,3 @@ export function DialogContent({
     </DialogPrimitive.Portal>
   );
 }
-

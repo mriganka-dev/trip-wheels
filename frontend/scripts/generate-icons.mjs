@@ -30,7 +30,6 @@ async function generateIcons() {
     .toFile(path.join(outputDir, "icon-512.png"));
 
   // 3. Maskable 512x512 PNG (with safe padding for maskable requirements)
-  // Scaled mark placed in center of brand-colored canvas
   const innerMark = await sharp(svgBuffer)
     .resize(410, 410)
     .png()
@@ -41,7 +40,7 @@ async function generateIcons() {
       width: 512,
       height: 512,
       channels: 4,
-      background: "#1F5C4D",
+      background: "#1650E0",
     },
   })
     .composite([{ input: innerMark, top: 51, left: 51 }])
@@ -58,7 +57,6 @@ async function generateIcons() {
 }
 
 generateIcons().catch((err) => {
-  console.error("Failed to generate PWA icons:", err);
+  console.error("Failed to generate icons:", err);
   process.exit(1);
 });
-

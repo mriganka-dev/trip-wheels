@@ -11,17 +11,19 @@ function OAuthErrorMessageContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage] = useState<string | null>(() => {
+    const errorCode = searchParams.get("error");
+    if (!errorCode) return null;
+    return (
+      OAUTH_CUSTOMER_ERROR_MESSAGES[errorCode] || DEFAULT_OAUTH_CUSTOMER_ERROR
+    );
+  });
 
   useEffect(() => {
     const errorCode = searchParams.get("error");
     if (!errorCode) {
       return;
     }
-
-    const message =
-      OAUTH_CUSTOMER_ERROR_MESSAGES[errorCode] || DEFAULT_OAUTH_CUSTOMER_ERROR;
-    setErrorMessage(message);
 
     const current = new URLSearchParams(searchParams.toString());
     current.delete("error");

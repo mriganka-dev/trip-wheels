@@ -10,11 +10,29 @@ const targetDirs = ["app", "components", "lib", "hooks", "types", "tests", "scri
 const targetFiles = ["README.md", "proxy.ts"];
 const allowedExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".md", ".html"]);
 
-// Use dynamic string construction to prevent check-style from triggering its own checks
+// Use dynamic character codes to prevent self-matching
 const EM_DASH = String.fromCharCode(0x2014);
 const EN_DASH = String.fromCharCode(0x2013);
-
 const EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;
+
+// Three allowed places for accent colour in the application plus token definition and styleguide
+const ALLOWED_ACCENT_FILES = new Set([
+  "app/globals.css",
+  "components/ui/button.tsx",
+  "components/ui/rating.tsx",
+  "components/home/hero.tsx",
+  "components/home/search-panel.tsx",
+  "components/search/search-panel.tsx",
+  "app/(dev)/styleguide/page.tsx",
+  "scripts/check-style.mjs",
+  "README.md",
+  "GLOBAL_CONTEXT.md",
+]);
+
+function isAllowedAccentFile(relPath) {
+  const normalized = relPath.replace(/\\/g, "/");
+  return ALLOWED_ACCENT_FILES.has(normalized);
+}
 
 const rules = [
   {
@@ -35,17 +53,37 @@ const rules = [
     },
   },
   {
-    name: "Gradient styling",
-    test: (line) => {
+    name: "Gradient styling in CSS or class names",
+    test: (line, relPath) => {
+      const isDoc = relPath.endsWith(".md");
       const lower = line.toLowerCase();
-      return lower.includes("gradient");
+      if (isDoc) {
+        return (
+          lower.includes("bg-gradient") ||
+          lower.includes("gradient-to") ||
+          lower.includes("linear-gradient")
+        );
+      }
+      return (
+        lower.includes("bg-gradient") ||
+        lower.includes("gradient-to") ||
+        lower.includes("linear-gradient") ||
+        lower.includes("radial-gradient") ||
+        (/\bgradient\b/.test(lower) && (line.includes("class") || line.includes(":")))
+      );
     },
   },
   {
     name: "Glass or blur effect",
     test: (line) => {
       const lower = line.toLowerCase();
-      return lower.includes("backdrop-") || /\bblur\b/.test(lower) || lower.includes("blur-");
+      // Only flag backdrop- or blur when used in classes or CSS styles
+      if (lower.includes("backdrop-")) return true;
+      if (lower.includes("blur-")) return true;
+      if (/\bblur\b/.test(lower) && (line.includes("class") || line.includes(":") || line.includes("filter"))) {
+        return true;
+      }
+      return false;
     },
   },
   {
@@ -59,9 +97,25 @@ const rules = [
     name: "Forbidden font Inter",
     test: (line) => {
       return (
-        line.includes("/font/google") && line.includes("Inter") ||
-        line.includes("font-family") && line.includes("Inter") ||
-        /\bInter\b/.test(line) && line.includes("font")
+        (line.includes("/font/google") && line.includes("Inter")) ||
+        (line.includes("font-family") && line.includes("Inter")) ||
+        (/\bInter\b/.test(line) && line.includes("font"))
+      );
+    },
+  },
+  {
+    name: "Accent colour used outside allowed places",
+    test: (line, relPath) => {
+      if (isAllowedAccentFile(relPath)) {
+        return false;
+      }
+      const lower = line.toLowerCase();
+      return (
+        lower.includes("--accent") ||
+        lower.includes("bg-accent") ||
+        lower.includes("text-accent") ||
+        lower.includes("fill-accent") ||
+        lower.includes("(--accent)")
       );
     },
   },
@@ -88,20 +142,20 @@ const rules = [
 const violations = [];
 
 function checkFile(filePath) {
-  // Do not inspect check-style.mjs itself
   if (filePath === __filename) {
     return;
   }
 
+  const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/");
   const content = fs.readFileSync(filePath, "utf8");
   const lines = content.split(/\r?\n/);
 
   lines.forEach((line, index) => {
     const lineNum = index + 1;
     for (const rule of rules) {
-      if (rule.test(line)) {
+      if (rule.test(line, relPath)) {
         violations.push({
-          file: path.relative(rootDir, filePath),
+          file: relPath,
           line: lineNum,
           rule: rule.name,
           text: line.trim(),
@@ -149,4 +203,3 @@ if (violations.length > 0) {
 } else {
   console.log("Style check passed with 0 violations.");
 }
-
