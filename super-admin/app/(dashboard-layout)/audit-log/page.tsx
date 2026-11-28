@@ -1,26 +1,15 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuditLogClient } from "./audit-log-client";
 
 export const metadata: Metadata = {
   title: "Audit log",
 };
 
-export default function Page() {
+export default function AuditLogPage() {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Audit log</h1>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Audit log</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            This page is built in a later step.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <Suspense fallback={null}>
+      <AuditLogClient />
+    </Suspense>
   );
 }
