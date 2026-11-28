@@ -1,26 +1,15 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { VerificationsClient } from "./verifications-client";
 
 export const metadata: Metadata = {
   title: "Verification queue",
 };
 
-export default function Page() {
+export default function VerificationsPage() {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Verification queue</h1>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Verification queue</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            This page is built in a later step.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <Suspense fallback={null}>
+      <VerificationsClient />
+    </Suspense>
   );
 }
