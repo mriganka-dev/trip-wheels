@@ -1,30 +1,24 @@
-'use client'
+"use client";
 
-import Image from 'next/image'
-import Link from 'next/link'
-const FullLogo = () => {
+import Link from "next/link";
+import { APP_NAME } from "@/lib/constants";
+
+export default function FullLogo() {
   return (
-
-    <Link href={'/'} className="max-w-[40px] block lg:max-w-[120px] overflow-hidden">
-      {/* Dark Logo   */}
-      <Image
-        src={'/images/logos/darklogo.svg'}
-        alt='logo'
-        width={100}
-        height={32}
-        className='block dark:hidden max-w-[120px] rtl:scale-x-[-1]'
-      />
-      {/* Light Logo  */}
-      <Image
-        src={'/images/logos/whitelogo.svg'}
-        alt='logo'
-        width={100}
-        height={32}
-        className='hidden dark:block max-w-[120px] rtl:scale-x-[-1]'
-      />
+    <Link
+      href="/"
+      className="flex flex-col leading-tight min-w-0"
+      aria-label={`${APP_NAME} Super Admin home`}
+    >
+      <span
+        className="text-base font-bold tracking-tight text-foreground truncate"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        {APP_NAME}
+      </span>
+      <span className="text-[11px] font-medium text-muted-foreground truncate group-data-[state=collapsed]:hidden">
+        Super Admin
+      </span>
     </Link>
-
-  )
+  );
 }
-
-export default FullLogo

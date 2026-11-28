@@ -29,18 +29,16 @@ const badgeVariants = cva(
 
 const toneClasses: Record<string, string> = {
   brand: "bg-primary/10 text-primary border-primary/20",
-  warning: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+  warning: "bg-warning/15 text-warning-foreground border-warning/30",
   negative: "bg-destructive/10 text-destructive border-destructive/20",
   neutral: "bg-muted text-muted-foreground border-border",
-  positive: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
-  info: "bg-blue-500/10 text-blue-600 border-blue-500/20",
 }
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {
   tone?: string
-  render?: any
+  render?: useRender.RenderProp<Record<string, unknown>>
 }
 
 function Badge({

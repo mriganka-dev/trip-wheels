@@ -2,10 +2,11 @@
 import React from "react";
 import Header from "./layout/vertical/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import Footer from "./layout/footer/page";
+import Footer from "./layout/footer";
 import { AppSidebar } from "./layout/vertical/sidebar/app-sidebar";
 import { cn } from "@/lib/utils";
 import RouteErrorBoundary from "@/app/components/shared/route-error-boundary";
+import { SessionGuard } from "@/components/auth/session-guard";
 
 export default function Layout({
   children,
@@ -13,25 +14,27 @@ export default function Layout({
   children: React.ReactNode;
 }>) {
   return (
-    <SidebarProvider
-      defaultOpen={true}
-      style={{ "--sidebar-width-icon": "52px" } as React.CSSProperties}
-    >
-      <AppSidebar />
-      <SidebarInset className="outline outline-border m-2 rounded-none! overflow-hidden">
-        <Header />
-        <div className="flex flex-1 flex-col gap-4 p-4">
-          <div className={cn("w-full mx-auto", "container")}>
-            <div className=" min-h-[calc(100vh-140px)]">
-              <RouteErrorBoundary title="Page error">{children}</RouteErrorBoundary>
-            </div>
-            <div className="pt-6">
-              <Footer />
+    <SessionGuard>
+      <SidebarProvider
+        defaultOpen={true}
+        style={{ "--sidebar-width-icon": "52px" } as React.CSSProperties}
+      >
+        <AppSidebar />
+        <SidebarInset className="outline outline-border m-2 rounded-none! h-[calc(100svh-1rem)] overflow-hidden flex flex-col">
+          <Header />
+          <div className="flex flex-1 flex-col gap-4 p-4 overflow-y-auto">
+            <div className={cn("w-full mx-auto", "container")}>
+              <div className=" min-h-[calc(100vh-140px)]">
+                <RouteErrorBoundary title="Page error">{children}</RouteErrorBoundary>
+              </div>
+              <div className="pt-6">
+                <Footer />
+              </div>
             </div>
           </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionGuard>
   );
 }
 

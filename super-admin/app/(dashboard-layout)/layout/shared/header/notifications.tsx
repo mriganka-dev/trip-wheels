@@ -1,10 +1,7 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import useSWR from "swr";
-import SimpleBar from "simplebar-react";
-import "simplebar-react/dist/simplebar.min.css";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck, Inbox } from "lucide-react";
 import {
   DropdownMenu,
@@ -14,23 +11,32 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead } from "@/lib/api/notifications";
+import {
+  getNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "@/lib/api/notifications";
+import { queryKeys } from "@/lib/query-keys";
 import { formatWaitingFor } from "@/lib/format";
 
-const Notifications = ({ className }: { className?: string }) => {
-  const { data, mutate } = useSWR(
-    "/notifications",
-    () => getNotifications(1, 10),
-    { refreshInterval: 30000, shouldRetryOnError: false }
-  );
+export default function Notifications({ className }: { className?: string }) {
+  const queryClient = useQueryClient();
+
+  const { data } = useQuery({
+    queryKey: queryKeys.notifications.list,
+    queryFn: () => getNotifications(1, 10),
+    refetchInterval: 60_000,
+    retry: false,
+  });
 
   const notifications = data?.items || [];
-  const unreadCount = data?.unreadCount ?? notifications.filter((n) => !n.readAt).length;
+  const unreadCount =
+    data?.unreadCount ?? notifications.filter((n) => !n.readAt).length;
 
   const handleMarkAsRead = async (id: string) => {
     try {
       await markNotificationAsRead(id);
-      mutate();
+      await queryClient.invalidateQueries({ queryKey: ["notifications"] });
     } catch {
       // ignore
     }
@@ -39,7 +45,7 @@ const Notifications = ({ className }: { className?: string }) => {
   const handleMarkAllRead = async () => {
     try {
       await markAllNotificationsAsRead();
-      mutate();
+      await queryClient.invalidateQueries({ queryKey: ["notifications"] });
     } catch {
       // ignore
     }
@@ -48,30 +54,29 @@ const Notifications = ({ className }: { className?: string }) => {
   return (
     <div className={cn("", className)}>
       <DropdownMenu>
-        <DropdownMenuTrigger>
-          <div className="relative cursor-pointer">
-            {unreadCount > 0 && (
-              <>
-                <span className="h-2 w-2 bg-destructive rounded-full absolute top-1.5 end-2 text-white z-1 animate-ping" />
-                <span className="h-2 w-2 bg-destructive rounded-full absolute top-1.5 end-2 text-white z-1" />
-              </>
-            )}
-            <div className="flex justify-center items-center hover:bg-primary/5 w-10 h-10 rounded-full">
-              <Bell className="size-5" />
-            </div>
-          </div>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="w-screen sm:w-[360px] py-4 px-0"
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Notifications"
+              className="relative cursor-pointer"
+            />
+          }
         >
-          <div className="flex items-center px-6 justify-between border-b border-border pb-3">
+          <Bell className="size-4" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-80 sm:w-96 p-0">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold">Notifications</h3>
-              {unreadCount > 0 ? (
-                <Badge className="px-2 py-0 bg-primary text-[11px]">{unreadCount} new</Badge>
-              ) : (
-                <Badge className="px-2 py-0 bg-muted text-muted-foreground text-[11px]">Up to date</Badge>
+              <span className="text-sm font-semibold">Notifications</span>
+              {unreadCount > 0 && (
+                <Badge variant="default" className="text-[11px]">
+                  {unreadCount} new
+                </Badge>
               )}
             </div>
             {unreadCount > 0 && (
@@ -81,61 +86,61 @@ const Notifications = ({ className }: { className?: string }) => {
                 onClick={handleMarkAllRead}
                 className="text-xs text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-1"
               >
-                <CheckCheck size={13} />
+                <CheckCheck className="size-3.5" />
                 Mark all read
               </Button>
             )}
           </div>
 
-          {/* List */}
-          <SimpleBar className="max-h-80 mt-1">
+          <div className="max-h-72 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="py-8 px-4 text-center flex flex-col items-center justify-center">
-                <Inbox size={24} className="text-muted-foreground/50 mb-2" />
+                <Inbox className="size-6 text-muted-foreground/50 mb-2" />
                 <p className="text-xs text-muted-foreground">No notifications</p>
               </div>
             ) : (
-              <div className="flex flex-col">
+              <div className="divide-y divide-border">
                 {notifications.map((item) => (
-                  <div
+                  <button
                     key={item._id}
-                    onClick={() => handleMarkAsRead(item._id)}
+                    type="button"
+                    onClick={() => {
+                      if (!item.readAt) {
+                        void handleMarkAsRead(item._id);
+                      }
+                    }}
                     className={cn(
-                      "px-6 py-3 flex justify-between items-start hover:bg-muted/30 cursor-pointer border-b border-border/40 transition-colors",
-                      !item.readAt && "bg-primary/5"
+                      "w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors cursor-pointer",
+                      !item.readAt && "bg-muted/30"
                     )}
                   >
-                    <div className="flex flex-col flex-1 gap-0.5">
-                      <div className="flex items-center justify-between">
-                        <h5 className={cn("text-xs", !item.readAt ? "font-semibold text-foreground" : "font-normal text-muted-foreground")}>
-                          {item.title}
-                        </h5>
-                        <span className="text-[10px] text-muted-foreground">
-                          {formatWaitingFor(item.createdAt)} ago
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {item.body}
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-medium text-foreground line-clamp-1">
+                        {item.title}
                       </p>
+                      <span className="text-[11px] text-muted-foreground shrink-0">
+                        {formatWaitingFor(item.createdAt)}
+                      </span>
                     </div>
-                  </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                      {item.body}
+                    </p>
+                  </button>
                 ))}
               </div>
             )}
-          </SimpleBar>
+          </div>
 
-          {/* Footer Button */}
-          <div className="pt-3 px-6 border-t border-border mt-2">
-            <Link href="/notifications" className="w-full block">
-              <Button variant="outline" size="sm" className="w-full text-xs cursor-pointer">
-                View All Notifications
-              </Button>
+          <div className="border-t border-border p-2">
+            <Link
+              href="/notifications"
+              className="block w-full text-center text-xs font-medium text-primary hover:underline py-1.5"
+            >
+              View all notifications
             </Link>
           </div>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   );
-};
-
-export default Notifications;
+}

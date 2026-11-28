@@ -63,7 +63,7 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   isLoading?: boolean
   asChild?: boolean
-  render?: any
+  render?: ButtonPrimitive.Props["render"]
 }
 
 function Button({
@@ -80,9 +80,9 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       disabled={disabled || isLoading}
-      className={cn(buttonVariants({ variant: variant as any, size: size as any, className }))}
+      className={cn(buttonVariants({ variant, size, className }))}
       render={render}
-      {...(props as any)}
+      {...(props as ButtonPrimitive.Props)}
     >
       {isLoading && (
         <span
