@@ -2,7 +2,7 @@
 import React from "react";
 import Header from "./layout/vertical/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import Footer from "./layout/footer/page";
+import Footer from "./layout/footer";
 import { AppSidebar } from "./layout/vertical/sidebar/app-sidebar";
 import { cn } from "@/lib/utils";
 import RouteErrorBoundary from "@/app/components/shared/route-error-boundary";

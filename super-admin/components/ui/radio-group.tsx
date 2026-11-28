@@ -15,9 +15,10 @@ export interface RadioOption {
 export interface DualRadioGroupProps {
   name?: string;
   options?: RadioOption[];
-  value?: any;
-  defaultValue?: any;
+  value?: string;
+  defaultValue?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onValueChange?: (value: unknown) => void;
   className?: string;
   disabled?: boolean;
   children?: React.ReactNode;
@@ -33,7 +34,7 @@ function RadioGroup({
   disabled,
   children,
   ...props
-}: DualRadioGroupProps & any) {
+}: DualRadioGroupProps) {
   if (options) {
     return (
       <div className={cn("flex flex-col gap-2", className)} role="radiogroup">

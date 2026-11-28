@@ -1,72 +1,41 @@
-import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const LightDark = () => {
+const emptySubscribe = () => () => {};
+
+export default function LightDark() {
   const { theme: activeMode, setTheme: setActiveMode } = useTheme();
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const toggleTheme = async () => {
-    const toggleMode = () => {
-      setActiveMode(activeMode === "light" ? "dark" : "light");
-    };
-
-    if (!(document as any).startViewTransition) {
-      toggleMode();
-      return;
-    }
-
-    const transition = (document as any).startViewTransition(() => {
-      toggleMode();
-    });
-
-    await transition.ready;
-
-    document.documentElement.animate(
-      {
-        clipPath: ["inset(0 0 100% 0)", "inset(0)"],
-      },
-      {
-        duration: 800,
-        easing: "ease-in-out",
-        pseudoElement: "::view-transition-new(root)",
-      }
-    );
+  const toggleTheme = () => {
+    setActiveMode(activeMode === "light" ? "dark" : "light");
   };
 
   if (!isMounted) {
-    // Render nothing on the server to avoid hydration mismatch
     return null;
   }
 
   return (
-    <div>
-      {/* Theme Toggle */}
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={activeMode === "light" ? "Switch to dark mode" : "Switch to light mode"}
+      className="rounded-full cursor-pointer"
+      onClick={toggleTheme}
+    >
       {activeMode === "light" ? (
-        <Button
-          variant="ghost"
-          className=" h-10 w-10  hover:bg-primary/5  rounded-full cursor-pointer"
-          onClick={toggleTheme}
-        >
-          <Moon className="size-5" />
-        </Button>
+        <Moon className="size-4" />
       ) : (
-        // Dark Mode Button
-        <Button
-          variant="ghost"
-          className=" h-10 w-10  hover:bg-primary/5  rounded-full cursor-pointer"
-          onClick={toggleTheme}
-        >
-          <Sun className="size-5" />
-        </Button>
+        <Sun className="size-4" />
       )}
-    </div>
+    </Button>
   );
-};
-
-export default LightDark;
+}

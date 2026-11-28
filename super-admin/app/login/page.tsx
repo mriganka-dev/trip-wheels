@@ -15,8 +15,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get("next") || "/";
 
-  const [emailOrPhone, setEmailOrPhone] = useState("admin@tripwheels.com");
-  const [password, setPassword] = useState("AdminPass123");
+  const [emailOrPhone, setEmailOrPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -20,9 +20,13 @@ export interface DualSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSel
 
 const SelectRoot = SelectPrimitive.Root
 
-const Select = React.forwardRef<HTMLSelectElement, any>(function Select(props, ref) {
+type SelectProps = DualSelectProps & Omit<React.ComponentProps<typeof SelectRoot>, keyof DualSelectProps>;
+
+const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function Select(props, ref) {
   if (props.options || (props.onChange && !props.onValueChange)) {
-    const { className, hasError, options, children, ...rest } = props
+    const { className, hasError, options, children, size: _size, onValueChange: _onValueChange, ...rest } = props
+    void _size
+    void _onValueChange
     return (
       <div className="relative w-full">
         <select
@@ -32,7 +36,7 @@ const Select = React.forwardRef<HTMLSelectElement, any>(function Select(props, r
             hasError && "border-destructive focus-visible:ring-destructive/30",
             className
           )}
-          {...rest}
+          {...(rest as React.SelectHTMLAttributes<HTMLSelectElement>)}
         >
           {options
             ? options.map((opt: SelectOption) => (
@@ -46,7 +50,7 @@ const Select = React.forwardRef<HTMLSelectElement, any>(function Select(props, r
       </div>
     )
   }
-  return <SelectRoot {...props} />
+  return <SelectRoot {...(props as React.ComponentProps<typeof SelectRoot>)} />
 }) as React.ForwardRefExoticComponent<DualSelectProps & React.RefAttributes<HTMLSelectElement>> &
   typeof SelectPrimitive.Root
 
