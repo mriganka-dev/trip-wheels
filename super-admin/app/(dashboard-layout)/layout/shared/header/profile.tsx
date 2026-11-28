@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { getInitials } from "@/lib/format";
@@ -32,6 +32,9 @@ export default function Profile() {
         }
       >
         <Avatar className="h-8 w-8">
+          {user?.avatar?.url && (
+            <AvatarImage src={user.avatar.url} alt={displayName} />
+          )}
           <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
             {initials}
           </AvatarFallback>

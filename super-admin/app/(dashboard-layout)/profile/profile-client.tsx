@@ -220,7 +220,7 @@ export function ProfileClient() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16">
+                <Avatar className="h-20 w-20">
                   {avatarSrc && (
                     <AvatarImage src={avatarSrc} alt={user.fullName} />
                   )}

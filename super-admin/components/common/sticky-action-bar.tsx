@@ -15,7 +15,7 @@ export function StickyActionBar({
   return (
     <div
       className={cn(
-        "sticky bottom-0 z-10 -mx-4 mt-6 border-t border-border bg-background px-4 py-3",
+        "sticky -bottom-4 z-10 -mx-4 -mb-4 mt-6 border-t border-border bg-background px-4 py-3",
         className
       )}
     >

@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import FullLogo from "../../shared/logo/full-logo";
 import { NAV_GROUPS, isNavItemActive } from "@/lib/nav";
 import { getDashboard } from "@/lib/api/dashboard";
@@ -59,7 +59,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1">
                 {group.items.map((item) => {
                   const active = isNavItemActive(pathname, item.href);
                   const count = item.badgeKey && counts ? counts[item.badgeKey] : 0;
@@ -101,6 +101,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter className="p-3 border-t border-sidebar-border">
         <div className="flex items-center gap-2.5 px-1 py-1 group-data-[state=collapsed]:justify-center">
           <Avatar className="h-8 w-8 shrink-0">
+            {user?.avatar?.url && (
+              <AvatarImage src={user.avatar.url} alt={displayName} />
+            )}
             <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
               {initials}
             </AvatarFallback>

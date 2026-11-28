@@ -37,7 +37,10 @@ export default function Header() {
           >
             <PanelLeft className="size-4" />
           </Button>
-          <Separator orientation="vertical" className="h-4 mx-1" />
+          <Separator
+            orientation="vertical"
+            className="h-4 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center self-center mx-1 shrink-0"
+          />
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden sm:inline-flex">
