@@ -1,26 +1,15 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookingsClient } from "./bookings-client";
 
 export const metadata: Metadata = {
   title: "Bookings",
 };
 
-export default function Page() {
+export default function BookingsPage() {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Bookings</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            This page is built in a later step.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <Suspense fallback={null}>
+      <BookingsClient />
+    </Suspense>
   );
 }
