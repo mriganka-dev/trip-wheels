@@ -51,6 +51,7 @@ export function Avatar({
           width={sizeMap.dimension}
           height={sizeMap.dimension}
           className="h-full w-full object-cover"
+          unoptimized
           onError={() => setImageError(true)}
         />
       </div>

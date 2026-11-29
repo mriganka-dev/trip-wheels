@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { Container } from "./container";
 import { Wordmark } from "./wordmark";
 import { Avatar } from "@/components/ui/avatar";
@@ -17,8 +18,20 @@ export interface HeaderProps {
 }
 
 export function Header({ variant = "solid", className }: HeaderProps) {
+  const pathname = usePathname();
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isAuthRoute =
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/verify-email") ||
+    pathname?.startsWith("/forgot-password") ||
+    pathname?.startsWith("/reset-password");
+
+  if (isAuthRoute) {
+    return null;
+  }
 
   const isHero = variant === "hero";
 

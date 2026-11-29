@@ -94,7 +94,6 @@ function CompleteProfileForm() {
         return;
       }
 
-      // If profile is already marked complete, redirect directly to destination
       if (
         message.toLowerCase().includes("already complete") ||
         (apiErr?.statusCode === 400 && message.toLowerCase().includes("already complete"))
@@ -109,15 +108,12 @@ function CompleteProfileForm() {
   };
 
   return (
-    <div className="rounded-md border border-(--line) bg-(--surface) p-6 sm:p-8 max-w-md mx-auto">
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-          Trip Wheels Account
-        </span>
-        <h1 className="mt-1 text-2xl font-bold font-display text-(--ink)">
+    <div className="rounded-[24px] bg-white p-6 sm:p-10 shadow-[var(--shadow-panel)] max-w-[480px] mx-auto my-12">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-(--ink)">
           Complete your profile
         </h1>
-        <p className="mt-1 text-xs text-(--ink-soft)">
+        <p className="mt-2 text-sm text-(--ink-soft)">
           Owners see your phone number after they accept your booking.
         </p>
       </div>
@@ -125,13 +121,13 @@ function CompleteProfileForm() {
       {serverError && (
         <div
           role="alert"
-          className="mb-6 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-(--negative)"
+          className="mb-6 rounded-[12px] bg-red-50 p-3.5 text-xs font-medium text-(--negative)"
         >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Field
           label="Full name"
           htmlFor="fullName"
@@ -151,11 +147,11 @@ function CompleteProfileForm() {
           label="Mobile number"
           htmlFor="phone"
           required
-          hint="10 digit Indian number without country code"
+          hint="10-digit Indian number without country code"
           error={errors.phone?.message}
         >
           <div className="relative flex items-center">
-            <span className="absolute left-3 text-sm text-(--ink-soft) select-none font-medium">
+            <span className="absolute left-4 text-sm text-(--ink-soft) select-none font-medium">
               +91
             </span>
             <Input
@@ -163,7 +159,7 @@ function CompleteProfileForm() {
               type="tel"
               autoComplete="tel-national"
               placeholder="9876543210"
-              className="pl-12"
+              className="pl-14"
               hasError={Boolean(errors.phone)}
               {...register("phone")}
             />
@@ -176,6 +172,7 @@ function CompleteProfileForm() {
             variant="primary"
             className="w-full"
             isLoading={isSubmitting}
+            withArrow
           >
             Save and continue
           </Button>
@@ -189,7 +186,7 @@ export default function CompleteProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-md border border-(--line) bg-(--surface) p-8 text-center text-xs text-(--ink-soft) max-w-md mx-auto">
+        <div className="rounded-[24px] bg-white p-8 text-center text-xs text-(--ink-soft) max-w-[480px] mx-auto shadow-[var(--shadow-panel)] my-12">
           Loading profile form...
         </div>
       }

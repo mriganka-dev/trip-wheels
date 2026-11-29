@@ -1,10 +1,26 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { APP_NAME } from "@/lib/constants";
 import { Container } from "./container";
 import { Wordmark } from "./wordmark";
 
 export function Footer() {
+  const pathname = usePathname();
+
+  const isAuthRoute =
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/verify-email") ||
+    pathname?.startsWith("/forgot-password") ||
+    pathname?.startsWith("/reset-password");
+
+  if (isAuthRoute) {
+    return null;
+  }
+
   return (
     <footer className="w-full border-t border-(--line) bg-white py-12 mt-auto text-sm text-(--ink-soft)">
       <Container>

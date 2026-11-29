@@ -90,9 +90,9 @@ export function OtpInput({
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={handlePaste}
           className={clsx(
-            "h-12 w-10 sm:w-11 text-center font-display text-lg font-bold rounded-md border bg-(--surface) text-(--ink)",
-            "transition-colors focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-1",
-            "disabled:cursor-not-allowed disabled:bg-(--paper) disabled:opacity-60",
+            "h-[52px] w-11 sm:w-12 text-center text-xl font-bold rounded-[12px] border bg-white text-(--ink)",
+            "transition-colors focus:outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent",
+            "disabled:cursor-not-allowed disabled:bg-(--surface) disabled:opacity-60",
             hasError ? "border-(--negative)" : "border-(--line)"
           )}
         />

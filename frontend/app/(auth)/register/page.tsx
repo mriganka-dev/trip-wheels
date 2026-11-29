@@ -63,16 +63,13 @@ function RegisterForm() {
   };
 
   return (
-    <div className="rounded-md border border-(--line) bg-(--surface) p-6 sm:p-8">
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-          New Traveler
-        </span>
-        <h1 className="mt-1 text-2xl font-bold font-display text-(--ink)">
+    <div className="rounded-[24px] bg-white p-6 sm:p-10 shadow-[var(--shadow-panel)]">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-(--ink)">
           Create your account
         </h1>
-        <p className="mt-1 text-xs text-(--ink-soft)">
-          Sign up to search and request bikes and cars directly from local owners.
+        <p className="mt-2 text-sm text-(--ink-soft)">
+          Sign up to search and request bikes and cars directly from local rental shops and verified individual owners.
         </p>
       </div>
 
@@ -81,13 +78,13 @@ function RegisterForm() {
       {serverError && (
         <div
           role="alert"
-          className="mb-6 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-(--negative)"
+          className="mb-6 rounded-[12px] bg-red-50 p-3.5 text-xs font-medium text-(--negative)"
         >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Field
           label="Full name"
           htmlFor="fullName"
@@ -123,11 +120,11 @@ function RegisterForm() {
           label="Mobile number"
           htmlFor="phone"
           required
-          hint="10 digit Indian number without country code"
+          hint="10-digit Indian number without country code"
           error={errors.phone?.message}
         >
           <div className="relative flex items-center">
-            <span className="absolute left-3 text-sm text-(--ink-soft) select-none font-medium">
+            <span className="absolute left-4 text-sm text-(--ink-soft) select-none font-medium">
               +91
             </span>
             <Input
@@ -135,7 +132,7 @@ function RegisterForm() {
               type="tel"
               autoComplete="tel-national"
               placeholder="9876543210"
-              className="pl-12"
+              className="pl-14"
               hasError={Boolean(errors.phone)}
               {...register("phone")}
             />
@@ -179,6 +176,7 @@ function RegisterForm() {
             variant="primary"
             className="w-full"
             isLoading={isSubmitting}
+            withArrow
           >
             Create account
           </Button>
@@ -189,7 +187,7 @@ function RegisterForm() {
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-(--line)" />
         </div>
-        <span className="relative bg-(--surface) px-2 text-(--ink-soft)">or</span>
+        <span className="relative bg-white px-3 text-(--ink-soft)">or</span>
       </div>
 
       <GoogleButton mode="register" next={nextParam} />
@@ -198,10 +196,10 @@ function RegisterForm() {
         If you signed up with Google, use Continue with Google.
       </p>
 
-      <div className="mt-6 border-t border-(--line) pt-4 text-center text-xs text-(--ink-soft)">
+      <div className="mt-8 border-t border-(--line) pt-5 text-center text-xs text-(--ink-soft)">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={nextParam ? `/login?next=${encodeURIComponent(nextParam)}` : "/login"}
           className="font-semibold text-(--brand) hover:text-(--brand-dark)"
         >
           Sign in
@@ -215,7 +213,7 @@ export default function RegisterPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-md border border-(--line) bg-(--surface) p-8 text-center text-xs text-(--ink-soft)">
+        <div className="rounded-[24px] bg-white p-8 text-center text-xs text-(--ink-soft) shadow-[var(--shadow-panel)]">
           Loading registration form...
         </div>
       }
