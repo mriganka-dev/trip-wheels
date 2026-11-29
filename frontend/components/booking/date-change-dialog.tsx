@@ -8,6 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
 
 interface DateChangeDialogProps {
   booking: Booking;
@@ -32,6 +33,7 @@ export function DateChangeDialog({
   const [minPickup] = useState(() =>
     toDateTimeLocalString(new Date(Date.now() + 3 * 3600 * 1000))
   );
+  const { showToast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,10 +64,13 @@ export function DateChangeDialog({
         newStartAt: startDate.toISOString(),
         newEndAt: endDate.toISOString(),
       });
+      showToast("Date change request submitted to owner", "positive");
       onSuccess(updated);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit date change request.");
+      const msg = err instanceof Error ? err.message : "Failed to submit date change request.";
+      setError(msg);
+      showToast(msg, "negative");
     } finally {
       setIsSubmitting(false);
     }
@@ -76,10 +81,10 @@ export function DateChangeDialog({
       <DialogContent
         title="Request Date Change"
         description="Select new pickup and return times for your trip."
-        className="max-w-md"
+        className="max-w-md rounded-[24px]"
       >
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
-          <p className="text-xs text-ink-muted leading-relaxed">
+          <p className="text-xs text-(--ink-soft) leading-relaxed">
             The owner must review and accept your requested dates. Your existing booking remains confirmed until the owner approves this change.
           </p>
 
@@ -100,7 +105,7 @@ export function DateChangeDialog({
               id="new-return"
               type="datetime-local"
               value={newEnd}
-              min={newStart || minPickup}
+              min={newStart}
               onChange={(e) => setNewEnd(e.target.value)}
               required
               disabled={isSubmitting}
@@ -108,12 +113,12 @@ export function DateChangeDialog({
           </Field>
 
           {error && (
-            <p className="rounded border border-rose-200 bg-rose-50 p-2 text-xs text-rose-800">
+            <p className="rounded-[12px] border border-red-200 bg-red-50 p-3 text-xs text-red-800">
               {error}
             </p>
           )}
 
-          <div className="flex gap-2 sm:justify-end pt-2">
+          <div className="flex gap-2 sm:justify-end pt-3">
             <Button
               type="button"
               variant="quiet"

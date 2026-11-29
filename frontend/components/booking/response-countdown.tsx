@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { formatTime } from "@/lib/format";
+import { Clock } from "lucide-react";
 
 interface ResponseCountdownProps {
   deadline: string;
@@ -60,40 +61,30 @@ export function ResponseCountdown({ deadline }: ResponseCountdownProps) {
   const formattedTime = formatTime(deadline);
 
   return (
-    <div className="rounded-lg border border-line bg-paper-card p-5">
-      <div className="flex items-start gap-3">
-        <div className="rounded-full bg-paper-light border border-line p-2 text-brand shrink-0">
-          <svg
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />
-          </svg>
+    <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+      <div className="flex items-start gap-4">
+        <div className="rounded-full bg-white p-3 text-(--brand) shrink-0 shadow-2xs">
+          <Clock className="h-6 w-6" />
         </div>
 
         <div className="flex-1">
-          <h3 className="font-serif text-base font-bold text-ink">
+          <h3 className="text-lg font-bold text-(--ink)">
             The owner has until {formattedTime} to reply
           </h3>
-          <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+          <p className="mt-1 text-xs text-(--ink-soft) leading-relaxed">
             Owners are asked to respond within the deadline. If the owner does not reply before the deadline, your request will expire and no charges will apply.
           </p>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-md bg-paper-light border border-line px-3.5 py-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="mt-4 inline-flex items-center gap-2.5 rounded-[12px] bg-white px-4 py-2.5 shadow-2xs">
+            <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
               Time remaining:
             </span>
             {remaining.isExpired ? (
-              <span className="text-sm font-semibold text-rose-700">
+              <span className="text-sm font-bold text-red-600">
                 Deadline passed (awaiting expiration)
               </span>
             ) : (
-              <span className="font-mono text-sm font-bold text-ink" aria-live="polite">
+              <span className="font-mono text-sm font-bold text-(--ink)" aria-live="polite">
                 {remaining.hours > 0 ? `${remaining.hours}h ` : ""}
                 {remaining.minutes}m {remaining.seconds.toString().padStart(2, "0")}s
               </span>
@@ -104,4 +95,3 @@ export function ResponseCountdown({ deadline }: ResponseCountdownProps) {
     </div>
   );
 }
-

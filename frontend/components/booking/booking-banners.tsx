@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Booking } from "@/types/booking";
+import { AlertCircle, AlertTriangle, Clock, Info } from "lucide-react";
 
 interface BookingBannersProps {
   booking: Booking;
@@ -14,29 +15,17 @@ export function BookingBanners({ booking }: BookingBannersProps) {
     !Boolean(vehicleConfirmation?.confirmedAt);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Missed vehicle confirmation banner */}
       {isVehicleMissed && status === "confirmed" && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-          <div className="flex items-start gap-2.5">
-            <svg
-              className="h-5 w-5 shrink-0 text-amber-700 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              />
-            </svg>
+        <div className="rounded-[20px] bg-amber-50 p-5 text-amber-900 border border-amber-200">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700 mt-0.5" />
             <div>
-              <p className="font-semibold text-sm">
+              <p className="font-bold text-sm text-amber-900">
                 Vehicle Confirmation Delayed
               </p>
-              <p className="mt-0.5 leading-relaxed">
+              <p className="mt-1 text-xs leading-relaxed text-amber-800">
                 The owner has not confirmed the exact vehicle yet. You can wait, look at other options, or cancel.
               </p>
             </div>
@@ -46,24 +35,12 @@ export function BookingBanners({ booking }: BookingBannersProps) {
 
       {/* Vehicle unavailable banner */}
       {status === "vehicle_unavailable" && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
-          <div className="flex items-start gap-2.5">
-            <svg
-              className="h-5 w-5 shrink-0 text-rose-700 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+        <div className="rounded-[20px] bg-red-50 p-5 text-red-900 border border-red-200">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 shrink-0 text-red-700 mt-0.5" />
             <div>
-              <p className="font-semibold text-sm">Vehicle Unavailable</p>
-              <p className="mt-0.5 leading-relaxed">
+              <p className="font-bold text-sm text-red-900">Vehicle Unavailable</p>
+              <p className="mt-1 text-xs leading-relaxed text-red-800">
                 The owner reported that this vehicle cannot be provided.
               </p>
             </div>
@@ -73,21 +50,12 @@ export function BookingBanners({ booking }: BookingBannersProps) {
 
       {/* Overdue banner */}
       {isOverdue && status === "ongoing" && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
-          <div className="flex items-start gap-2.5">
-            <svg
-              className="h-5 w-5 shrink-0 text-rose-700 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />
-            </svg>
+        <div className="rounded-[20px] bg-red-50 p-5 text-red-900 border border-red-200">
+          <div className="flex items-start gap-3">
+            <Clock className="h-5 w-5 shrink-0 text-red-700 mt-0.5" />
             <div>
-              <p className="font-semibold text-sm">Return Overdue</p>
-              <p className="mt-0.5 leading-relaxed">
+              <p className="font-bold text-sm text-red-900">Return Overdue</p>
+              <p className="mt-1 text-xs leading-relaxed text-red-800">
                 The return time has passed. Please return the vehicle and mark the trip as completed.
               </p>
             </div>
@@ -97,27 +65,17 @@ export function BookingBanners({ booking }: BookingBannersProps) {
 
       {/* Open issue banner */}
       {hasOpenIssue && (
-        <div className="rounded-lg border border-line bg-paper-light p-4 text-xs text-ink">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <svg
-                className="h-4 w-4 text-brand"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>You have an open issue on this booking.</span>
+        <div className="rounded-[20px] bg-(--brand-tint) p-5 text-(--brand)">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Info className="h-5 w-5 shrink-0 text-(--brand)" />
+              <span className="text-sm font-semibold text-(--ink)">
+                You have an open issue on this booking.
+              </span>
             </div>
             <Link
               href={`/bookings/${booking._id}/issue`}
-              className="font-semibold text-brand hover:underline"
+              className="text-xs font-bold text-(--brand) hover:underline self-start sm:self-auto"
             >
               View Issue
             </Link>
@@ -127,9 +85,9 @@ export function BookingBanners({ booking }: BookingBannersProps) {
 
       {/* Handover declined banner */}
       {status === "handover_declined" && (
-        <div className="rounded-lg border border-line bg-paper-card p-4 text-xs text-ink">
-          <p className="font-semibold text-sm">Handover Declined</p>
-          <p className="mt-0.5 text-ink-muted leading-relaxed">
+        <div className="rounded-[20px] bg-(--surface) p-5 text-(--ink)">
+          <p className="font-bold text-sm text-(--ink)">Handover Declined</p>
+          <p className="mt-1 text-xs text-(--ink-soft) leading-relaxed">
             Handover was declined by the owner because valid ID or driving license could not be verified.
           </p>
         </div>
@@ -137,9 +95,9 @@ export function BookingBanners({ booking }: BookingBannersProps) {
 
       {/* No show banner */}
       {status === "no_show" && (
-        <div className="rounded-lg border border-line bg-paper-card p-4 text-xs text-ink">
-          <p className="font-semibold text-sm">Marked as No Show</p>
-          <p className="mt-0.5 text-ink-muted leading-relaxed">
+        <div className="rounded-[20px] bg-(--surface) p-5 text-(--ink)">
+          <p className="font-bold text-sm text-(--ink)">Marked as No Show</p>
+          <p className="mt-1 text-xs text-(--ink-soft) leading-relaxed">
             This booking was marked as a no-show because the pickup time passed without collection.
           </p>
         </div>
@@ -147,4 +105,3 @@ export function BookingBanners({ booking }: BookingBannersProps) {
     </div>
   );
 }
-

@@ -35,16 +35,17 @@ export function BackupVehiclesList({
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-line bg-paper-card p-5">
-        <h3 className="font-serif text-base font-bold text-ink">
+      <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+        <h3 className="text-lg font-bold text-(--ink)">
           Similar Available Vehicles
         </h3>
-        <p className="mt-1 text-xs text-ink-muted">
+        <p className="mt-1 text-xs text-(--ink-soft)">
           Checking other available vehicles for your dates...
         </p>
-        <div className="mt-4 space-y-3">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Skeleton className="h-56 w-full rounded-[16px]" />
+          <Skeleton className="h-56 w-full rounded-[16px]" />
+          <Skeleton className="h-56 w-full rounded-[16px]" />
         </div>
       </div>
     );
@@ -52,14 +53,14 @@ export function BackupVehiclesList({
 
   if (isError || vehicles.length === 0) {
     return (
-      <div className="rounded-lg border border-line bg-paper-card p-5">
-        <h3 className="font-serif text-base font-bold text-ink">
+      <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+        <h3 className="text-lg font-bold text-(--ink)">
           Other Options
         </h3>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-1 text-sm text-(--ink-soft)">
           No direct backup matches were found for these exact dates. You can search other available vehicles in this destination.
         </p>
-        <div className="mt-3">
+        <div className="mt-4">
           <Link href="/search">
             <Button variant="secondary" size="sm">
               Search All Vehicles
@@ -71,21 +72,21 @@ export function BackupVehiclesList({
   }
 
   return (
-    <div className="rounded-lg border border-line bg-paper-card p-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-serif text-base font-bold text-ink">
-            Similar Available Vehicles
-          </h3>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            You can request any of these similar vehicles for the exact same trip dates.
-          </p>
-        </div>
+    <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+      <div>
+        <h3 className="text-lg font-bold text-(--ink)">
+          Similar Available Vehicles
+        </h3>
+        <p className="mt-1 text-xs text-(--ink-soft)">
+          You can request any of these similar vehicles for the exact same trip dates.
+        </p>
       </div>
 
-      <div className="mt-4 divide-y divide-line">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {vehicles.map((v) => {
-          const primaryPhoto = v.images?.[0]?.url || "/placeholder-vehicle.jpg";
+          const primaryPhoto =
+            v.images?.find((img) => img.isPrimary)?.url ||
+            v.images?.[0]?.url;
           const bookUrl = `/book/${v._id}?startAt=${encodeURIComponent(
             startAt
           )}&endAt=${encodeURIComponent(endAt)}`;
@@ -93,41 +94,60 @@ export function BackupVehiclesList({
           return (
             <div
               key={v._id}
-              className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col justify-between rounded-[20px] bg-white p-4 shadow-2xs"
             >
-              <div className="flex items-center gap-3">
-                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded bg-paper-light border border-line">
-                  <Image
-                    src={primaryPhoto}
-                    alt={`${v.brand} ${v.model}`}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
+              <div>
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-(--surface)">
+                  {primaryPhoto ? (
+                    <Image
+                      src={primaryPhoto}
+                      alt={`${v.brand} ${v.model}`}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-(--ink-soft)">
+                      No photo
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <h4 className="font-medium text-sm text-ink">
-                    {v.brand} {v.model} ({v.year})
-                  </h4>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
-                    <span className="capitalize">{v.type}</span>
-                    <span>•</span>
-                    <span className="capitalize">{v.fuelType}</span>
-                    <span>•</span>
-                    <span className="capitalize">{v.transmission}</span>
-                    <span>•</span>
-                    <span>{v.seats} seats</span>
+
+                <div className="mt-3">
+                  <div className="flex items-baseline justify-between gap-1">
+                    <h4 className="text-sm font-bold text-(--ink) truncate">
+                      {v.brand} {v.model}
+                    </h4>
+                    {v.year && (
+                      <span className="text-[11px] font-semibold text-(--ink-soft)">
+                        {v.year}
+                      </span>
+                    )}
                   </div>
-                  <p className="mt-1 font-semibold text-xs text-ink">
+
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    <span className="rounded-full bg-(--surface) px-2 py-0.5 text-[10px] font-medium text-(--ink) capitalize">
+                      {v.type}
+                    </span>
+                    <span className="rounded-full bg-(--surface) px-2 py-0.5 text-[10px] font-medium text-(--ink) capitalize">
+                      {v.transmission}
+                    </span>
+                    <span className="rounded-full bg-(--surface) px-2 py-0.5 text-[10px] font-medium text-(--ink) capitalize">
+                      {v.fuelType}
+                    </span>
+                  </div>
+
+                  <p className="mt-2.5 font-bold text-sm text-(--ink)">
                     {formatCurrency(v.pricing?.perDay || 0)}
-                    <span className="font-normal text-ink-muted"> / day</span>
+                    <span className="text-xs font-normal text-(--ink-soft)"> / day</span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center">
-                <Link href={bookUrl}>
-                  <Button size="sm" variant="secondary">
+              <div className="mt-4 pt-3 border-t border-(--line)">
+                <Link href={bookUrl} className="block">
+                  <Button variant="secondary" size="sm" className="w-full text-xs">
                     Request for same dates
                   </Button>
                 </Link>
