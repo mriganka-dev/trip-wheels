@@ -29,7 +29,12 @@ export function Header({ variant = "solid", className }: HeaderProps) {
     pathname?.startsWith("/forgot-password") ||
     pathname?.startsWith("/reset-password");
 
-  if (isAuthRoute) {
+  const isHeroRoute =
+    pathname === "/" ||
+    (pathname?.startsWith("/destinations/") &&
+      pathname.split("/").filter(Boolean).length === 2);
+
+  if (isAuthRoute || (variant === "solid" && isHeroRoute)) {
     return null;
   }
 

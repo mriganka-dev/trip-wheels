@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/container";
+import { ChevronDown, ArrowRight } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -45,51 +46,57 @@ const FAQS = [
 
 export default function HelpPage() {
   return (
-    <main className="py-12 bg-(--paper) min-h-screen">
-      <Container size="narrow">
-        <div className="mb-10">
-          <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-            Support & Information
-          </span>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-bold font-display text-(--ink)">
-            Help and Frequently Asked Questions
-          </h1>
-          <p className="mt-2 text-sm text-(--ink-soft) leading-relaxed">
-            Find answers to common questions about booking requests, document verification and vehicle pickup rules on {APP_NAME}.
-          </p>
-        </div>
+    <main className="py-12 md:py-16 min-h-screen">
+      <Container>
+        <div className="max-w-[720px] mx-auto">
+          {/* Title block */}
+          <div className="mb-10">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-(--ink) tracking-tight">
+              Help and Frequently Asked Questions
+            </h1>
+            <p className="mt-3 text-base sm:text-lg text-(--ink-soft) leading-relaxed">
+              Find answers to common questions about booking requests, document verification, cancellations and vehicle handover on {APP_NAME}.
+            </p>
+          </div>
 
-        <div className="rounded-md border border-(--line) bg-(--surface) divide-y divide-(--line)">
-          {FAQS.map((faq, index) => (
-            <div key={index} className="p-6">
-              <h2 className="font-display text-base font-bold text-(--ink)">
-                {faq.question}
-              </h2>
-              <p className="mt-2 text-xs sm:text-sm text-(--ink-soft) leading-relaxed">
-                {faq.answer}
-              </p>
+          {/* FAQ Accordion using native details inside surface cards */}
+          <div className="space-y-4">
+            {FAQS.map((faq, index) => (
+              <details
+                key={index}
+                className="group rounded-[24px] bg-(--surface) p-6 sm:p-7 transition-colors cursor-pointer select-none"
+              >
+                <summary className="flex items-center justify-between gap-4 font-bold text-base sm:text-lg text-(--ink) list-none">
+                  <span>{faq.question}</span>
+                  <ChevronDown className="w-5 h-5 text-(--ink-soft) shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <p className="mt-4 text-sm sm:text-base text-(--ink-soft) leading-relaxed border-t border-(--line) pt-4">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+
+          {/* Need more help callout */}
+          <div className="mt-12 rounded-[24px] bg-(--surface) p-8 text-center">
+            <h2 className="text-xl font-bold text-(--ink) tracking-tight">
+              Ready to find a vehicle?
+            </h2>
+            <p className="mt-2 text-sm text-(--ink-soft) max-w-md mx-auto">
+              Search available bikes and cars across major travel destinations in India.
+            </p>
+            <div className="mt-6 flex justify-center">
+              <Link
+                href="/destinations"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-(--brand) text-white font-semibold text-sm hover:bg-(--brand-dark) transition-colors"
+              >
+                <span>Browse destinations</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-          ))}
-        </div>
-
-        <div className="mt-10 rounded-md border border-(--line) bg-(--surface) p-6 text-center">
-          <h3 className="font-display text-base font-bold text-(--ink)">
-            Need more assistance?
-          </h3>
-          <p className="mt-1 text-xs text-(--ink-soft) max-w-sm mx-auto">
-            If you have an active booking issue, you can raise a ticket directly through your booking details.
-          </p>
-          <div className="mt-4 flex justify-center gap-3">
-            <Link
-              href="/bookings"
-              className="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-xs bg-(--brand) text-white hover:bg-(--brand-dark) transition-colors"
-            >
-              Go to my bookings
-            </Link>
           </div>
         </div>
       </Container>
     </main>
   );
 }
-

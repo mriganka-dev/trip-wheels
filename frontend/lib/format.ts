@@ -13,6 +13,15 @@ export function formatDateTime(dateInput: string | Date): string {
   return format(date, "d MMM yyyy, h:mm a");
 }
 
+export function formatDateTimeShort(dateInput: string | Date): string {
+  try {
+    const date = typeof dateInput === "string" ? parseISO(dateInput) : dateInput;
+    return format(date, "d MMM, h:mm a");
+  } catch {
+    return "";
+  }
+}
+
 export function formatDate(dateInput: string | Date): string {
   const date = typeof dateInput === "string" ? parseISO(dateInput) : dateInput;
   return format(date, "d MMM yyyy");
