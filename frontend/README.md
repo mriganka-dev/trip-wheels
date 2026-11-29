@@ -97,3 +97,20 @@ To solve this cleanly:
 - Client code calls relative paths such as `/api/v1/vehicles` or `/api/v1/auth/login`.
 - Next.js rewrites defined in `next.config.ts` route these requests to `${BACKEND_URL}/api/v1/*`.
 - Cookies, authorization headers, and session tokens are preserved without browser CORS interference.
+
+## Testing Web Push Notifications Locally
+
+1. Open the application at `http://localhost:3000` in Google Chrome, Microsoft Edge, or a Chromium browser.
+2. Sign in to a customer account and navigate to Your profile (`/profile`).
+3. Under Notification Preferences, toggle on the Browser Push Notifications switch. When prompted by the browser, click Allow.
+4. Verify the subscription is registered with the backend by checking the network tab for `POST /api/v1/notifications/push-subscriptions`.
+5. To simulate receiving an incoming push message in developer tools:
+   - Open Chrome DevTools (`F12`) and select the Application panel.
+   - Navigate to Service Workers in the left sidebar.
+   - In the Push field, enter a sample JSON payload:
+     ```json
+     {"title": "Booking confirmed", "body": "Your vehicle booking has been accepted by the owner.", "link": "/bookings"}
+     ```
+   - Click the Push button.
+   - Observe the system notification banner in your desktop notification tray. Clicking the notification focuses or opens the target booking page.
+

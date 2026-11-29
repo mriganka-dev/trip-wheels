@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, CalendarCheck, Bell, User } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/hooks/use-auth";
+import { useMounted } from "@/hooks/use-mounted";
 import { getNotifications } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -26,11 +27,7 @@ const TABS: TabItem[] = [
 export function MobileTabBar() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuth();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const { data } = useQuery({
     queryKey: queryKeys.notifications.all(),

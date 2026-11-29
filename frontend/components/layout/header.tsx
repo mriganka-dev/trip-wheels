@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { useAuth } from "@/hooks/use-auth";
+import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 
 export interface HeaderProps {
@@ -21,11 +22,7 @@ export function Header({ variant = "solid", className }: HeaderProps) {
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const isAuthRoute =
     pathname?.startsWith("/login") ||
