@@ -17,8 +17,14 @@ import { getVehicleDetail } from "@/lib/api/vehicles";
 import { createBooking } from "@/lib/api/bookings";
 import { ApiError } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query-keys";
-import { formatCurrency, formatDateTime, formatDurationHours } from "@/lib/format";
-import { ArrowLeft, ShieldCheck, Clock } from "lucide-react";
+import {
+  formatCurrency,
+  formatDateTime,
+  formatDurationHours,
+  isPickupLeadTimeValid,
+} from "@/lib/format";
+import { MIN_BOOKING_LEAD_HOURS } from "@/lib/constants";
+import { ArrowLeft, Clock } from "lucide-react";
 import type { Vehicle } from "@/types/vehicle";
 
 interface BookPageProps {
@@ -39,7 +45,9 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isConflict, setIsConflict] = useState(false);
   const [isUnverified, setIsUnverified] = useState(false);
-  const [idempotencyKey] = useState(() => `book-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
+  const [idempotencyKey] = useState(
+    () => `book-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+  );
 
   const {
     data: vehicle,
@@ -64,10 +72,12 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
       if (durationHours >= 24) {
         const days = Math.floor(durationHours / 24);
         const remHours = durationHours % 24;
-        const hourlyRate = vehicle.pricing.perHour || Math.round(vehicle.pricing.perDay / 12);
+        const hourlyRate =
+          vehicle.pricing.perHour || Math.round(vehicle.pricing.perDay / 12);
         estimatedTotal = days * vehicle.pricing.perDay + remHours * hourlyRate;
       } else {
-        const hourlyRate = vehicle.pricing.perHour || Math.round(vehicle.pricing.perDay / 12);
+        const hourlyRate =
+          vehicle.pricing.perHour || Math.round(vehicle.pricing.perDay / 12);
         estimatedTotal = durationHours * hourlyRate;
       }
     } catch {
@@ -82,12 +92,23 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
     setIsUnverified(false);
 
     if (!hasDates) {
-      setErrorMessage("Missing pickup or return dates. Please choose dates on the vehicle page.");
+      setErrorMessage(
+        "Missing pickup or return dates. Please choose dates on the vehicle page."
+      );
+      return;
+    }
+
+    if (!isPickupLeadTimeValid(fromParam, MIN_BOOKING_LEAD_HOURS)) {
+      setErrorMessage(
+        `Pickup time must be at least ${MIN_BOOKING_LEAD_HOURS} hours from now.`
+      );
       return;
     }
 
     if (!agreedToTerms) {
-      setErrorMessage("Please confirm you understand document requirements and direct pickup payment.");
+      setErrorMessage(
+        "Please confirm you understand document requirements and direct pickup payment."
+      );
       return;
     }
 
@@ -108,17 +129,33 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
       if (err instanceof ApiError) {
         if (err.statusCode === 409) {
           setIsConflict(true);
-          setErrorMessage("These dates are no longer available for this vehicle. Another traveler may have just booked it.");
-        } else if (err.statusCode === 403 && err.message.toLowerCase().includes("email")) {
+          setErrorMessage(
+            "These dates are no longer available for this vehicle. Another traveler may have just booked it."
+          );
+        } else if (
+          err.statusCode === 403 &&
+          err.message.toLowerCase().includes("email")
+        ) {
           setIsUnverified(true);
-          setErrorMessage("Your email address must be verified before submitting booking requests.");
-        } else if (err.statusCode === 400 && err.message.toLowerCase().includes("active requests")) {
-          setErrorMessage("You have reached the maximum allowed active requests. Please wait for your pending requests to be accepted or cancelled.");
+          setErrorMessage(
+            "Your email address must be verified before submitting booking requests."
+          );
+        } else if (
+          err.statusCode === 400 &&
+          err.message.toLowerCase().includes("active requests")
+        ) {
+          setErrorMessage(
+            "You have reached the maximum allowed active requests. Please wait for your pending requests to be accepted or cancelled."
+          );
         } else {
-          setErrorMessage(err.message || "Failed to create booking request. Please try again.");
+          setErrorMessage(
+            err.message || "Failed to create booking request. Please try again."
+          );
         }
       } else {
-        setErrorMessage("Network error. Your note has been preserved. Please try submitting again.");
+        setErrorMessage(
+          "Network error. Your note has been preserved. Please try submitting again."
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -127,17 +164,17 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
 
   if (isLoadingVehicle) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-44 w-full" />
-        <Skeleton className="h-64 w-full" />
+      <div className="max-w-[640px] mx-auto space-y-6">
+        <Skeleton className="h-8 w-48 rounded-full" />
+        <Skeleton className="h-48 w-full rounded-[24px]" />
+        <Skeleton className="h-64 w-full rounded-[24px]" />
       </div>
     );
   }
 
   if (isVehicleError || !vehicle) {
     return (
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-[640px] mx-auto">
         <ErrorState
           title="Vehicle not found"
           message="The requested vehicle could not be loaded."
@@ -150,34 +187,31 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
   const primaryImage =
     vehicle.images?.find((img) => img.isPrimary) || vehicle.images?.[0];
 
-  const destinationName =
-    typeof vehicle.destination === "object"
-      ? vehicle.destination.name
-      : "Destination";
+  const destinationSlug =
+    typeof vehicle.destination === "object" ? vehicle.destination.slug : "";
+
+  const responseWindow = vehicle.freeCancellationHours || 6;
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-[640px] mx-auto">
       {/* Back button */}
       <div className="mb-6">
         <Link
           href={`/vehicles/${vehicle._id}?from=${encodeURIComponent(
             fromParam
           )}&to=${encodeURIComponent(toParam)}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--ink-soft) hover:text-(--ink)"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-(--ink-soft) hover:text-(--ink) select-none"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Back to vehicle details</span>
         </Link>
       </div>
 
       <div className="mb-8">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-          Step 1 of 2
-        </span>
-        <h1 className="mt-1 text-2xl sm:text-3xl font-bold font-display text-(--ink)">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-(--ink) tracking-tight">
           Review and request booking
         </h1>
-        <p className="mt-1 text-xs text-(--ink-soft)">
+        <p className="mt-2 text-sm text-(--ink-soft)">
           Verify your rental schedule. You pay the owner directly when you collect the vehicle.
         </p>
       </div>
@@ -186,31 +220,24 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 rounded-md border border-red-200 bg-red-50 p-4 text-xs text-(--negative) space-y-2"
+          className="mb-6 rounded-[20px] bg-red-50 p-5 text-sm font-medium text-(--negative) space-y-2"
         >
-          <p className="font-semibold">{errorMessage}</p>
+          <p>{errorMessage}</p>
           {isConflict && (
             <div>
               <Link
-                href={`/search?destination=${
-                  typeof vehicle.destination === "object"
-                    ? vehicle.destination.slug
-                    : ""
-                }&from=${encodeURIComponent(fromParam)}&to=${encodeURIComponent(
-                  toParam
-                )}`}
-                className="underline underline-offset-2 font-medium"
+                href={`/search?destination=${destinationSlug}&from=${encodeURIComponent(
+                  fromParam
+                )}&to=${encodeURIComponent(toParam)}`}
+                className="underline font-semibold"
               >
-                Search alternative vehicles for these dates
+                Find other vehicles available for these dates
               </Link>
             </div>
           )}
           {isUnverified && (
             <div>
-              <Link
-                href="/verify-email"
-                className="underline underline-offset-2 font-medium"
-              >
+              <Link href="/verify-email" className="underline font-semibold">
                 Go to email verification
               </Link>
             </div>
@@ -218,129 +245,137 @@ function BookFormContent({ vehicleId }: { vehicleId: string }) {
         </div>
       )}
 
-      {/* Vehicle Summary Card */}
-      <div className="rounded-md border border-(--line) bg-(--surface) p-5 sm:p-6 mb-6">
-        <div className="flex flex-col sm:flex-row items-start gap-4">
-          <div className="w-full sm:w-36 h-28 rounded-md bg-(--paper) border border-(--line) overflow-hidden relative shrink-0">
+      {/* Short Summary: --surface card (radius 24 px) */}
+      <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 mb-8 space-y-6">
+        {/* Vehicle summary header */}
+        <div className="flex items-start gap-4 pb-6 border-b border-(--line)">
+          <div className="relative w-24 h-20 rounded-[16px] overflow-hidden bg-(--surface-dark) shrink-0">
             {primaryImage?.url ? (
               <Image
                 src={primaryImage.url}
                 alt={`${vehicle.brand} ${vehicle.model}`}
                 fill
-                sizes="144px"
+                unoptimized
                 className="object-cover"
+                sizes="96px"
               />
-            ) : (
-              <div className="p-3 text-center text-xs font-display text-(--ink-soft)">
-                {vehicle.brand} {vehicle.model}
-              </div>
-            )}
+            ) : null}
           </div>
 
-          <div className="flex-1 min-w-0">
-            <span className="text-xs uppercase font-semibold text-(--ink-soft)">
-              {vehicle.type} in {destinationName}
-            </span>
-            <h2 className="font-display text-lg font-bold text-(--ink)">
-              {vehicle.brand} {vehicle.model} ({vehicle.year})
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-bold text-(--ink) truncate">
+              {vehicle.brand} {vehicle.model}
             </h2>
-
-            <div className="mt-1 flex items-center gap-1.5 text-xs text-(--ink-soft)">
-              <ShieldCheck className="w-3.5 h-3.5 text-(--brand)" />
-              <span>Owner: {vehicle.publisher?.fullName || "Verified Publisher"}</span>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-(--ink-soft)">
-              <span>{vehicle.transmission.toUpperCase()}</span>
-              <span>&bull;</span>
-              <span>{vehicle.fuelType.toUpperCase()}</span>
+            <p className="text-xs text-(--ink-soft) mt-0.5">
+              Listed by {vehicle.publisher?.fullName || "Verified Owner"}
+            </p>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-(--ink) capitalize">
+                {vehicle.type}
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-(--ink) capitalize">
+                {vehicle.transmission}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Schedule & Duration breakdown */}
-        <div className="mt-6 pt-5 border-t border-(--line) grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="p-3 rounded-md bg-(--paper) border border-(--line)">
-            <span className="text-(--ink-soft) block mb-1">Pickup</span>
-            <span className="font-semibold text-(--ink)">
-              {fromParam ? formatDateTime(fromParam) : "Date missing"}
-            </span>
-          </div>
-
-          <div className="p-3 rounded-md bg-(--paper) border border-(--line)">
-            <span className="text-(--ink-soft) block mb-1">Return</span>
-            <span className="font-semibold text-(--ink)">
-              {toParam ? formatDateTime(toParam) : "Date missing"}
-            </span>
-          </div>
-        </div>
-
-        {/* Pricing breakdown */}
-        <div className="mt-4 p-4 rounded-md bg-(--paper) border border-(--line) flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        {/* Schedule */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm pb-6 border-b border-(--line)">
           <div>
-            <span className="text-(--ink-soft) block">
-              Estimated duration: {formatDurationHours(durationHours)}
+            <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft) block mb-1">
+              Pickup
             </span>
-            <span className="font-display font-bold text-base text-(--brand)">
-              Estimated total: {formatCurrency(estimatedTotal)}
+            <span className="font-semibold text-(--ink) block">
+              {hasDates ? formatDateTime(fromParam) : "Date missing"}
             </span>
           </div>
-          <span className="text-[11px] text-(--ink-soft) sm:text-right max-w-xs">
-            Estimate only. Pay directly to the owner at vehicle handover.
-          </span>
+
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft) block mb-1">
+              Return
+            </span>
+            <span className="font-semibold text-(--ink) block">
+              {hasDates ? formatDateTime(toParam) : "Date missing"}
+            </span>
+          </div>
+        </div>
+
+        {/* Duration and Estimated Total */}
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-(--ink-soft)">
+            <span>Duration:</span>
+            <span className="font-semibold text-(--ink)">
+              {formatDurationHours(durationHours)}
+            </span>
+          </div>
+
+          <div className="flex justify-between text-(--ink)">
+            <span className="font-semibold">Estimated total:</span>
+            <span className="text-2xl font-extrabold text-(--ink)">
+              {formatCurrency(estimatedTotal)}
+            </span>
+          </div>
+
+          <p className="text-xs text-(--ink-soft) pt-2 border-t border-(--line)">
+            Estimate only. You pay the owner directly at pickup.
+          </p>
         </div>
       </div>
 
       {/* Booking Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-md border border-(--line) bg-(--surface) p-5 sm:p-6 space-y-4">
-          <Field
-            label="Note for the owner (optional)"
-            htmlFor="customerNote"
-            hint="Up to 300 characters. State your arrival flight or train details."
+        {/* Customer note */}
+        <Field
+          label="Anything the owner should know (optional)"
+          htmlFor={`${formId}-note`}
+          hint={`${customerNote.length} / 300 characters`}
+        >
+          <Textarea
+            id={`${formId}-note`}
+            value={customerNote}
+            onChange={(e) => setCustomerNote(e.target.value.slice(0, 300))}
+            placeholder="For example: arriving by train at 10 am, need a second helmet, etc."
+            rows={3}
+            className="rounded-[16px] resize-none"
+          />
+        </Field>
+
+        {/* Required Confirmation Checkbox */}
+        <div className="p-4 rounded-[20px] bg-(--surface) flex items-start gap-3">
+          <Checkbox
+            id={`${formId}-agree`}
+            checked={agreedToTerms}
+            onChange={(e) => setAgreedToTerms(e.target.checked)}
+            className="mt-0.5"
+          />
+          <label
+            htmlFor={`${formId}-agree`}
+            className="text-xs text-(--ink) font-medium leading-relaxed select-none cursor-pointer"
           >
-            <Textarea
-              id="customerNote"
-              rows={3}
-              maxLength={300}
-              value={customerNote}
-              onChange={(e) => setCustomerNote(e.target.value)}
-              placeholder="e.g. Arriving on Digha Express at 11:30 am. Will carry two small backpacks."
-            />
-            <div className="text-[11px] text-right text-(--ink-soft)">
-              {customerNote.length} / 300
-            </div>
-          </Field>
-
-          {/* Mandatory Checkbox */}
-          <div className="pt-2">
-            <Checkbox
-              id={`${formId}-terms`}
-              checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
-              label="I understand that I pay the owner directly at pickup and that I must carry a valid physical government ID and driving license."
-            />
-          </div>
+            I understand that I pay the owner directly at pickup and that I must carry a valid government ID and driving license.
+          </label>
         </div>
 
-        {/* Next step notice */}
-        <div className="rounded-md border border-(--line) bg-(--surface) p-4 flex items-start gap-3 text-xs text-(--ink-soft)">
+        {/* Explanation Note */}
+        <div className="flex items-start gap-3 p-4 rounded-[20px] bg-(--surface) text-xs text-(--ink-soft) leading-relaxed">
           <Clock className="w-4 h-4 text-(--brand) shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            The owner has about 6 hours to accept. We will notify you by email and notification. You will see other options if the owner cannot take your request.
-          </p>
+          <span>
+            The owner has about {responseWindow} hours to accept. We will notify you. You will see other options if the owner cannot take it.
+          </span>
         </div>
 
-        {/* Submit button */}
-        <div>
+        {/* Submit Button with Arrow */}
+        <div className="pt-2">
           <Button
             type="submit"
             variant="primary"
-            className="w-full"
-            isLoading={isSubmitting}
-            disabled={!hasDates || !agreedToTerms || isSubmitting}
+            size="lg"
+            withArrow
+            disabled={isSubmitting || !hasDates}
+            className="w-full h-14 text-base font-bold"
           >
-            Send booking request
+            {isSubmitting ? "Sending request..." : "Request to book"}
           </Button>
         </div>
       </form>
@@ -352,13 +387,14 @@ export default function BookVehiclePage({ params }: BookPageProps) {
   const { vehicleId } = use(params);
 
   return (
-    <main className="py-8 sm:py-12 bg-(--paper) min-h-screen">
+    <main className="py-10 md:py-16 min-h-screen">
       <Container size="narrow">
         <Suspense
           fallback={
-            <div className="max-w-2xl mx-auto space-y-6">
-              <Skeleton className="h-8 w-48" />
-              <Skeleton className="h-44 w-full" />
+            <div className="max-w-[640px] mx-auto space-y-6">
+              <Skeleton className="h-8 w-48 rounded-full" />
+              <Skeleton className="h-48 w-full rounded-[24px]" />
+              <Skeleton className="h-64 w-full rounded-[24px]" />
             </div>
           }
         >
