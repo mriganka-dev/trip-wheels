@@ -8,8 +8,14 @@ import { Container } from "@/components/layout/container";
 
 export function UnverifiedEmailBanner() {
   const { user, isAuthenticated, isEmailVerified } = useAuth();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   if (
+    !mounted ||
     !isAuthenticated ||
     !user ||
     isEmailVerified ||

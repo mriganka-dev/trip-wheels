@@ -26,6 +26,11 @@ const TABS: TabItem[] = [
 export function MobileTabBar() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuth();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data } = useQuery({
     queryKey: queryKeys.notifications.all(),
@@ -62,7 +67,7 @@ export function MobileTabBar() {
           >
             <div className="relative">
               <Icon className="w-5 h-5" />
-              {isAlerts && unreadCount > 0 && (
+              {mounted && isAlerts && unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-(--brand) px-0.5 text-[9px] font-bold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>

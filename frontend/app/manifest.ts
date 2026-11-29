@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Verified bike and car rentals directly from local owners in Northeast India.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F7F2E8",
-    theme_color: "#1F5C4D",
+    background_color: "#FFFFFF",
+    theme_color: "#1650E0",
     icons: [
       {
         src: "/icons/icon-192.png",

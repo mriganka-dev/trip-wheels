@@ -50,7 +50,7 @@ The Continue with Google button is a plain link to the backend route (/api/v1/au
 - `npm run typecheck`: Runs `tsc --noEmit` to verify TypeScript types across all files.
 - `npm test`: Runs the Vitest test suite across unit and component specs.
 - `npm run check:style`: Validates the codebase against strict design guidelines (typography, punctuation standards, and visual tokens).
-- `npm run generate:icons`: Generates PWA manifest icons, Apple touch icons, and favicons from the master brand SVG.
+- `npm run generate:icons`: Generates PWA manifest icons, Apple touch icons, and favicons from the master brand SVG (`app/icon.svg`). If the brand mark is updated with a final logo, replace `app/icon.svg` and run this script again to refresh all icons in `public/icons/` and `public/apple-touch-icon.png`.
 
 ## Folder Structure
 

@@ -21,6 +21,11 @@ export function Header({ variant = "solid", className }: HeaderProps) {
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const isAuthRoute =
     pathname?.startsWith("/login") ||
@@ -81,7 +86,7 @@ export function Header({ variant = "solid", className }: HeaderProps) {
             >
               How it works
             </Link>
-            {isAuthenticated && (
+            {mounted && isAuthenticated && (
               <Link
                 href="/bookings"
                 className={clsx(
@@ -98,8 +103,13 @@ export function Header({ variant = "solid", className }: HeaderProps) {
 
           {/* Action on right */}
           <div className="flex items-center gap-3">
-            {isLoading ? (
-              <div className="h-11 w-24 rounded-full bg-(--surface) animate-pulse" />
+            {!mounted || isLoading ? (
+              <div
+                className={clsx(
+                  "h-11 w-24 rounded-full animate-pulse",
+                  isHero ? "bg-white/20" : "bg-(--surface)"
+                )}
+              />
             ) : isAuthenticated && user ? (
               <div className="flex items-center gap-3">
                 <NotificationBell />
@@ -181,7 +191,7 @@ export function Header({ variant = "solid", className }: HeaderProps) {
               >
                 How it works
               </Link>
-              {isAuthenticated ? (
+              {mounted && isAuthenticated ? (
                 <>
                   <Link
                     href="/bookings"
