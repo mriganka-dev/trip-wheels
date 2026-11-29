@@ -4,34 +4,39 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { parseISO, differenceInHours } from "date-fns";
-import { formatCurrency, formatDurationHours, isPickupLeadTimeValid } from "@/lib/format";
+import {
+  formatCurrency,
+  formatDurationHours,
+  isPickupLeadTimeValid,
+} from "@/lib/format";
 import { checkVehicleAvailability } from "@/lib/api/vehicles";
 import { queryKeys } from "@/lib/query-keys";
 import { MIN_BOOKING_LEAD_HOURS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field } from "@/components/ui/field";
-import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useAuth } from "@/hooks/use-auth";
 import type { Vehicle } from "@/types/vehicle";
+import clsx from "clsx";
 
 export interface BookingPanelProps {
   vehicle: Vehicle;
   initialFrom?: string;
   initialTo?: string;
+  className?: string;
 }
 
 export function BookingPanel({
   vehicle,
   initialFrom = "",
   initialTo = "",
+  className,
 }: BookingPanelProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
 
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Validate dates
@@ -119,90 +124,111 @@ export function BookingPanel({
     }
   };
 
-  const formContent = (
-    <div className="space-y-4">
-      <div className="flex items-baseline justify-between pb-3 border-b border-(--line)">
+  const formFields = (
+    <div className="space-y-5">
+      {/* Rate header */}
+      <div className="flex items-baseline justify-between pb-4 border-b border-(--line)">
         <div>
-          <span className="font-display text-2xl font-bold text-(--brand)">
+          <span className="text-3xl font-extrabold text-(--ink)">
             {formatCurrency(vehicle.pricing.perDay)}
           </span>
-          <span className="text-xs text-(--ink-soft)"> / day</span>
+          <span className="text-sm font-medium text-(--ink-soft)"> / day</span>
         </div>
         {vehicle.pricing.perHour && (
-          <span className="text-xs text-(--ink-soft)">
+          <span className="text-sm font-medium text-(--ink-soft)">
             {formatCurrency(vehicle.pricing.perHour)} / hour
           </span>
         )}
       </div>
 
       {validationError && (
-        <div
-          role="alert"
-          className="rounded-md border border-red-200 bg-red-50 p-2.5 text-xs text-(--negative)"
-        >
+        <p className="text-xs font-semibold text-(--negative)">
           {validationError}
-        </div>
+        </p>
       )}
 
       {!isAvailable && hasBothDates && (
-        <div
-          role="alert"
-          className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-(--warning)"
-        >
+        <div className="rounded-[16px] bg-(--surface) p-3.5 text-xs font-medium text-(--negative)">
           {unavailableReason || "This vehicle is not available for the selected dates. Please adjust your dates."}
         </div>
       )}
 
-      <Field label="Pickup date & time" htmlFor="panel-from" required>
-        <Input
-          id="panel-from"
-          type="datetime-local"
-          value={from}
-          onChange={(e) => handleDateChange("from", e.target.value)}
-        />
-      </Field>
+      {/* Date Pickers */}
+      <div className="space-y-3">
+        <div>
+          <label
+            htmlFor="booking-from"
+            className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+          >
+            Pickup date & time
+          </label>
+          <div className="relative">
+            <input
+              id="booking-from"
+              type="datetime-local"
+              value={from}
+              onChange={(e) => handleDateChange("from", e.target.value)}
+              className="w-full h-12 px-4 rounded-[14px] bg-(--surface) border border-transparent font-medium text-sm text-(--ink) focus-visible:outline-2 focus-visible:outline-(--brand) cursor-pointer"
+            />
+          </div>
+        </div>
 
-      <Field label="Return date & time" htmlFor="panel-to" required>
-        <Input
-          id="panel-to"
-          type="datetime-local"
-          value={to}
-          onChange={(e) => handleDateChange("to", e.target.value)}
-        />
-      </Field>
+        <div>
+          <label
+            htmlFor="booking-to"
+            className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+          >
+            Return date & time
+          </label>
+          <div className="relative">
+            <input
+              id="booking-to"
+              type="datetime-local"
+              value={to}
+              onChange={(e) => handleDateChange("to", e.target.value)}
+              className="w-full h-12 px-4 rounded-[14px] bg-(--surface) border border-transparent font-medium text-sm text-(--ink) focus-visible:outline-2 focus-visible:outline-(--brand) cursor-pointer"
+            />
+          </div>
+        </div>
+      </div>
 
+      {/* Estimate breakdown */}
       {isValidRange && durationHours > 0 && (
-        <div className="rounded-md bg-(--paper) p-3 border border-(--line) space-y-1.5 text-xs">
+        <div className="rounded-[16px] bg-(--surface) p-4 space-y-2 text-sm">
           <div className="flex justify-between text-(--ink-soft)">
-            <span>Total duration:</span>
-            <span className="font-medium text-(--ink)">
+            <span>Duration:</span>
+            <span className="font-semibold text-(--ink)">
               {formatDurationHours(durationHours)}
             </span>
           </div>
 
-          <div className="flex justify-between text-(--ink-soft)">
-            <span>Estimated total:</span>
-            <span className="font-display font-bold text-sm text-(--brand)">
+          <div className="flex justify-between text-(--ink)">
+            <span className="font-semibold">Estimated total:</span>
+            <span className="font-extrabold text-lg text-(--ink)">
               {formatCurrency(estimatedTotal)}
             </span>
           </div>
 
-          <p className="text-[11px] text-(--ink-soft) pt-1 border-t border-(--line)">
-            Estimate only. You pay the owner directly at pickup.
+          <p className="text-xs text-(--ink-soft) pt-2 border-t border-(--line)">
+            Estimate only. You pay the owner at pickup.
           </p>
         </div>
       )}
 
       {vehicle.pricing.deposit ? (
-        <div className="text-xs text-(--ink-soft)">
-          Refundable security deposit: {formatCurrency(vehicle.pricing.deposit)} (collected at pickup).
-        </div>
+        <p className="text-xs text-(--ink-soft)">
+          Refundable deposit: {formatCurrency(vehicle.pricing.deposit)} (collected directly at pickup).
+        </p>
       ) : null}
 
+      {/* Submit button */}
       <div className="pt-2">
         <Button
+          type="button"
           variant="primary"
-          className="w-full"
+          size="lg"
+          withArrow
+          className="w-full h-14 font-bold text-base"
           disabled={!isAvailable || isCheckingAvailability}
           onClick={handleProceed}
         >
@@ -210,56 +236,63 @@ export function BookingPanel({
             ? "Checking availability..."
             : !isAvailable
             ? "Unavailable for these dates"
+            : !hasBothDates
+            ? "Select travel dates"
             : "Request to book"}
         </Button>
       </div>
 
-      <p className="text-[11px] text-center text-(--ink-soft)">
-        You will not be charged now. The owner confirms your request.
+      <p className="text-xs text-center text-(--ink-soft)">
+        No advance card payment required.
       </p>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Sticky Panel */}
+      {/* Desktop Sticky White Panel */}
       <aside
         aria-label="Booking request panel"
-        className="hidden lg:block rounded-md border border-(--line) bg-(--surface) p-6 sticky top-24 shadow-xs"
+        className={clsx(
+          "hidden lg:block rounded-[24px] bg-white shadow-[var(--shadow-panel)] border border-black/5 p-6 sm:p-8 sticky top-28",
+          className
+        )}
       >
-        {formContent}
+        {formFields}
       </aside>
 
       {/* Mobile Sticky Bottom Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-(--surface) border-t border-(--line) px-4 py-3 flex items-center justify-between shadow-md">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--line) px-6 py-3.5 flex items-center justify-between shadow-[var(--shadow-panel)]">
         <div>
-          <span className="font-display text-lg font-bold text-(--brand)">
+          <span className="text-2xl font-extrabold text-(--ink)">
             {formatCurrency(vehicle.pricing.perDay)}
           </span>
           <span className="text-xs text-(--ink-soft)"> / day</span>
           {isValidRange && estimatedTotal > 0 && (
-            <div className="text-[11px] text-(--ink-soft)">
+            <div className="text-xs font-semibold text-(--ink-soft)">
               Est: {formatCurrency(estimatedTotal)}
             </div>
           )}
         </div>
 
-        <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
-          <DialogTrigger asChild>
-            <Button variant="primary" size="sm">
-              Request to book
-            </Button>
-          </DialogTrigger>
-          <DialogContent
-            title="Request this vehicle"
-            description="Select pickup and return dates before sending request."
-            className="max-h-[90vh] overflow-y-auto"
-          >
-            <div className="mt-4">{formContent}</div>
-          </DialogContent>
-        </Dialog>
+        <Button
+          variant="primary"
+          size="md"
+          withArrow
+          onClick={() => setBottomSheetOpen(true)}
+        >
+          Request to book
+        </Button>
       </div>
+
+      {/* Mobile Bottom Sheet */}
+      <BottomSheet
+        isOpen={bottomSheetOpen}
+        onClose={() => setBottomSheetOpen(false)}
+        title="Request this vehicle"
+      >
+        <div className="pt-2 pb-6">{formFields}</div>
+      </BottomSheet>
     </>
   );
 }
-

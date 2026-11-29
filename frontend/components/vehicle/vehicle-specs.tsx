@@ -1,12 +1,14 @@
 import React from "react";
 import type { Vehicle } from "@/types/vehicle";
 import { formatDurationHours } from "@/lib/format";
+import clsx from "clsx";
 
 export interface VehicleSpecsProps {
   vehicle: Vehicle;
+  className?: string;
 }
 
-export function VehicleSpecs({ vehicle }: VehicleSpecsProps) {
+export function VehicleSpecs({ vehicle, className }: VehicleSpecsProps) {
   const specs = [
     { label: "Vehicle type", value: vehicle.type.toUpperCase() },
     { label: "Transmission", value: vehicle.transmission.toUpperCase() },
@@ -37,16 +39,16 @@ export function VehicleSpecs({ vehicle }: VehicleSpecsProps) {
   ];
 
   return (
-    <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-      <h2 className="font-display text-lg font-bold text-(--ink) mb-4">
+    <div className={clsx("rounded-[24px] bg-(--surface) p-6 sm:p-8", className)}>
+      <h2 className="text-xl font-bold text-(--ink) tracking-tight mb-4">
         Vehicle specifications
       </h2>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs sm:text-sm">
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
         {specs.map((item) => (
           <div
             key={item.label}
-            className="flex items-center justify-between py-2 border-b border-(--line)/60"
+            className="flex items-center justify-between py-2.5 border-b border-(--line)"
           >
             <dt className="text-(--ink-soft) font-medium">{item.label}</dt>
             <dd className="text-(--ink) font-semibold text-right">
@@ -58,4 +60,3 @@ export function VehicleSpecs({ vehicle }: VehicleSpecsProps) {
     </div>
   );
 }
-

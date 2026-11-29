@@ -5,20 +5,18 @@ import Link from "next/link";
 import { serverGetVehicleDetail } from "@/lib/api/vehicles";
 import { formatCurrency } from "@/lib/format";
 import { Container } from "@/components/layout/container";
-import { Badge } from "@/components/ui/badge";
 import { VehicleGallery } from "@/components/vehicle/vehicle-gallery";
 import { VehicleSpecs } from "@/components/vehicle/vehicle-specs";
 import { VehicleReviews } from "@/components/vehicle/vehicle-reviews";
 import { BookingPanel } from "@/components/vehicle/booking-panel";
+import { Rating } from "@/components/ui/rating";
 import { Map } from "@/components/maps/map";
 import {
-  Star,
-  ShieldCheck,
   MapPin,
   ExternalLink,
-  ShieldAlert,
+  ShieldCheck,
   Clock,
-  CircleDollarSign,
+  CheckCircle2,
 } from "lucide-react";
 
 interface VehiclePageProps {
@@ -72,13 +70,15 @@ export default async function VehicleDetailPage({
     typeof vehicle.destination === "object" ? vehicle.destination.slug : "";
 
   const isAgent = vehicle.publisherProfile?.publisherType === "agent";
-  const publisherName = vehicle.publisher?.fullName || "Verified Publisher";
+  const publisherName = vehicle.publisher?.fullName || "Verified Owner";
   const hasRating =
     typeof vehicle.ratingAvg === "number" && vehicle.ratingAvg > 0;
 
   // Extract coordinates for agent pickup map if present
   let mapCoords: { lat: number; lng: number } | null = null;
-  const coords = (vehicle.pickup as { location?: { coordinates?: [number, number] } })?.location?.coordinates;
+  const coords = (
+    vehicle.pickup as { location?: { coordinates?: [number, number] } }
+  )?.location?.coordinates;
   if (coords && Array.isArray(coords) && coords.length === 2) {
     mapCoords = { lat: coords[1], lng: coords[0] };
   }
@@ -110,7 +110,7 @@ export default async function VehicleDetailPage({
   };
 
   return (
-    <main className="py-8 sm:py-12 bg-(--paper) min-h-screen">
+    <main className="py-8 sm:py-12 min-h-screen pb-24 lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -120,7 +120,7 @@ export default async function VehicleDetailPage({
         {/* Breadcrumb path */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-xs text-(--ink-soft)"
+          className="mb-6 flex items-center gap-2 text-xs font-semibold text-(--ink-soft)"
         >
           <Link href="/" className="hover:text-(--ink)">
             Home
@@ -137,171 +137,186 @@ export default async function VehicleDetailPage({
               <span>/</span>
             </>
           ) : null}
-          <span className="text-(--ink) font-medium truncate">
+          <span className="text-(--ink) truncate">
             {vehicle.brand} {vehicle.model}
           </span>
         </nav>
 
-        {/* Top Title Block */}
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Badge tone="neutral" className="uppercase text-xs font-semibold">
-              {vehicle.type}
-            </Badge>
-            <Badge tone="positive" className="text-xs">
-              Verified {isAgent ? "Rental Shop" : "Owner"}
-            </Badge>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-bold font-display text-(--ink)">
-            {vehicle.brand} {vehicle.model} ({vehicle.year})
-          </h1>
-
-          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-(--ink-soft)">
-            <div className="flex items-center gap-1.5 font-medium text-(--ink)">
-              <ShieldCheck className="w-4 h-4 text-(--brand)" />
-              <span>{publisherName}</span>
-            </div>
-
-            {hasRating && (
-              <div className="flex items-center gap-1">
-                <Star className="w-4 h-4 fill-(--warning) text-(--warning)" />
-                <span className="font-semibold text-(--ink)">
-                  {vehicle.ratingAvg?.toFixed(1)}
-                </span>
-                <span>({vehicle.ratingCount || 0} reviews)</span>
-              </div>
-            )}
-
-            {vehicle.tripsCompleted ? (
-              <div className="flex items-center gap-1">
-                <Clock className="w-4 h-4 text-(--ink-soft)" />
-                <span>{vehicle.tripsCompleted} trips completed</span>
-              </div>
-            ) : null}
-
-            <div className="flex items-center gap-1">
-              <MapPin className="w-4 h-4 text-(--brand)" />
-              <span>{destinationName}</span>
-            </div>
-          </div>
+        {/* 1. Large Rounded Gallery (radius 24 px) at the top */}
+        <div className="mb-10">
+          <VehicleGallery
+            images={vehicle.images}
+            title={`${vehicle.brand} ${vehicle.model}`}
+          />
         </div>
 
-        {/* Main 2-column layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* Left Column (2/3): Gallery and Details */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* 1. Gallery */}
-            <VehicleGallery
-              images={vehicle.images}
-              title={`${vehicle.brand} ${vehicle.model}`}
-            />
+        {/* Two columns on desktop: Details on Left, Booking Panel on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column (7 cols): Details */}
+          <div className="lg:col-span-7 space-y-10">
+            {/* 2. Title Block */}
+            <div>
+              {/* Pills row: type, transmission, fuel, Verified status */}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="rounded-full bg-(--surface) px-3 py-1 text-xs font-bold text-(--ink) uppercase">
+                  {vehicle.type}
+                </span>
+                <span className="rounded-full bg-(--surface) px-3 py-1 text-xs font-bold text-(--ink) capitalize">
+                  {vehicle.transmission}
+                </span>
+                <span className="rounded-full bg-(--surface) px-3 py-1 text-xs font-bold text-(--ink) capitalize">
+                  {vehicle.fuelType}
+                </span>
+                <span className="rounded-full bg-(--brand-tint) px-3 py-1 text-xs font-bold text-(--brand)">
+                  Verified {isAgent ? "Rental Shop" : "Owner"}
+                </span>
+              </div>
 
-            {/* 2. Specifications */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-(--ink) tracking-tight">
+                {vehicle.brand} {vehicle.model} ({vehicle.year})
+              </h1>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-(--ink-soft)">
+                <div className="flex items-center gap-1.5 font-semibold text-(--ink)">
+                  <ShieldCheck className="w-4 h-4 text-(--brand)" />
+                  <span>{publisherName}</span>
+                </div>
+
+                {hasRating && (
+                  <Rating
+                    score={vehicle.ratingAvg || 0}
+                    count={vehicle.ratingCount}
+                    size="sm"
+                  />
+                )}
+
+                {vehicle.tripsCompleted ? (
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-(--ink-soft)" />
+                    <span>{vehicle.tripsCompleted} trips completed</span>
+                  </div>
+                ) : null}
+
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-(--ink-soft)" />
+                  <span>{destinationName}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Specifications */}
             <VehicleSpecs vehicle={vehicle} />
 
-            {/* 3. Pricing and Direct Payment Note */}
-            <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-(--brand) mb-2">
-                <CircleDollarSign className="w-4 h-4" />
-                <span>Transparent Rates</span>
-              </div>
-              <h2 className="font-display text-lg font-bold text-(--ink) mb-3">
+            {/* 4. Pricing & Direct Payment Note */}
+            <section className="pt-6 border-t border-(--line)">
+              <h2 className="text-xl sm:text-2xl font-bold text-(--ink) tracking-tight mb-4">
                 Rental pricing & payment
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div className="p-4 rounded-md bg-(--paper) border border-(--line)">
-                  <span className="text-xs text-(--ink-soft) block">Daily rate</span>
-                  <span className="font-display text-2xl font-bold text-(--brand)">
+                <div className="p-5 rounded-[20px] bg-(--surface)">
+                  <span className="text-xs font-medium text-(--ink-soft) block">
+                    Daily rate
+                  </span>
+                  <span className="text-3xl font-extrabold text-(--ink) mt-1 block">
                     {formatCurrency(vehicle.pricing.perDay)}
                   </span>
-                  <span className="text-xs text-(--ink-soft)"> / day</span>
+                  <span className="text-xs text-(--ink-soft)">per 24 hours</span>
                 </div>
 
                 {vehicle.pricing.perHour ? (
-                  <div className="p-4 rounded-md bg-(--paper) border border-(--line)">
-                    <span className="text-xs text-(--ink-soft) block">Hourly rate</span>
-                    <span className="font-display text-2xl font-bold text-(--brand)">
+                  <div className="p-5 rounded-[20px] bg-(--surface)">
+                    <span className="text-xs font-medium text-(--ink-soft) block">
+                      Hourly rate
+                    </span>
+                    <span className="text-3xl font-extrabold text-(--ink) mt-1 block">
                       {formatCurrency(vehicle.pricing.perHour)}
                     </span>
-                    <span className="text-xs text-(--ink-soft)"> / hour</span>
+                    <span className="text-xs text-(--ink-soft)">per hour</span>
                   </div>
                 ) : null}
               </div>
 
               {vehicle.pricing.deposit ? (
-                <p className="text-xs text-(--ink-soft) mb-3">
+                <p className="text-sm text-(--ink-soft) mb-3">
                   <strong>Security deposit:</strong> {formatCurrency(vehicle.pricing.deposit)} (refundable upon return in original condition).
                 </p>
               ) : null}
 
-              <div className="rounded-md border border-(--line) bg-(--brand-tint)/40 p-3.5 text-xs text-(--ink) leading-relaxed">
-                <strong>Pay at pickup:</strong> You pay the owner directly when you inspect and collect the vehicle. There is no online payment, convenience fee or card charge on this website.
+              <div className="rounded-[20px] bg-(--surface) p-5 text-sm text-(--ink) leading-relaxed">
+                <strong>Pay at pickup:</strong> You pay the owner directly at pickup. There is no online payment on this site.
               </div>
-            </div>
+            </section>
 
-            {/* 4. What to carry */}
-            <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-(--brand) mb-2">
-                <ShieldAlert className="w-4 h-4" />
-                <span>Handover Requirements</span>
-              </div>
-              <h2 className="font-display text-lg font-bold text-(--ink) mb-3">
+            {/* 5. What to Carry */}
+            <section className="pt-6 border-t border-(--line)">
+              <h2 className="text-xl sm:text-2xl font-bold text-(--ink) tracking-tight mb-3">
                 What to carry to pickup
               </h2>
-              <ul className="space-y-2 text-xs sm:text-sm text-(--ink) list-disc pl-5 mb-3 leading-relaxed">
-                <li>
-                  <strong>Valid Driving License:</strong> Original physical license for this vehicle type.
+              <ul className="space-y-2.5 text-sm text-(--ink) mb-3">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-(--brand) shrink-0" />
+                  <span><strong>Original valid driving license</strong> for this vehicle category (mandatory)</span>
                 </li>
-                <li>
-                  <strong>Government ID Proof:</strong> Original Aadhaar card, Voter ID or Passport.
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-(--brand) shrink-0" />
+                  <span><strong>Original government ID proof</strong> (Aadhaar, Voter ID or Passport)</span>
                 </li>
+                {vehicle.pricing.deposit ? (
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-(--brand) shrink-0" />
+                    <span>Refundable security deposit of {formatCurrency(vehicle.pricing.deposit)} (cash or UPI)</span>
+                  </li>
+                ) : null}
               </ul>
-              <p className="text-xs text-(--negative) font-medium">
+              <p className="text-xs font-semibold text-(--negative)">
                 The owner can refuse vehicle handover without these physical original documents.
               </p>
-            </div>
+            </section>
 
-            {/* 5. Cancellation policy */}
-            <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-              <h2 className="font-display text-lg font-bold text-(--ink) mb-2">
+            {/* 6. Cancellation Policy */}
+            <section className="pt-6 border-t border-(--line)">
+              <h2 className="text-xl sm:text-2xl font-bold text-(--ink) tracking-tight mb-2">
                 Cancellation policy
               </h2>
-              <p className="text-xs sm:text-sm text-(--ink-soft) leading-relaxed">
+              <p className="text-sm text-(--ink-soft) leading-relaxed">
                 {vehicle.freeCancellationHours
                   ? `Free cancellation up to ${vehicle.freeCancellationHours} hours before the scheduled pickup time.`
                   : "Free cancellation up to 6 hours before the scheduled pickup time."}{" "}
-                You can cancel directly from your My Bookings dashboard. Cancellations made after this window may affect your traveler reliability rating.
+                You can cancel directly from your My Bookings dashboard without penalty.
               </p>
-            </div>
+            </section>
 
-            {/* 6. Pickup Location */}
-            <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-              <h2 className="font-display text-lg font-bold text-(--ink) mb-2">
+            {/* 7. Pickup Location */}
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8">
+              <h2 className="text-xl font-bold text-(--ink) tracking-tight mb-3">
                 Pickup location
               </h2>
 
               {isAgent ? (
                 <div className="space-y-4">
                   <div>
-                    <span className="text-xs text-(--ink-soft) block">Rental shop address</span>
-                    <span className="text-sm font-semibold text-(--ink) block">
+                    <span className="text-xs text-(--ink-soft) block">
+                      Rental shop address
+                    </span>
+                    <span className="text-base font-bold text-(--ink) block mt-0.5">
                       {pickupAddress}
                     </span>
                     {vehicle.pickup?.landmark ? (
-                      <span className="text-xs text-(--ink-soft) block mt-0.5">
+                      <span className="text-xs text-(--ink-soft) block mt-1">
                         Landmark: {vehicle.pickup.landmark}
                       </span>
                     ) : null}
                   </div>
 
                   {mapCoords ? (
-                    <Map
-                      latitude={mapCoords.lat}
-                      longitude={mapCoords.lng}
-                      label={pickupAddress}
-                    />
+                    <div className="rounded-[16px] overflow-hidden">
+                      <Map
+                        latitude={mapCoords.lat}
+                        longitude={mapCoords.lng}
+                        label={pickupAddress}
+                      />
+                    </div>
                   ) : null}
 
                   <div>
@@ -309,7 +324,7 @@ export default async function VehicleDetailPage({
                       href={directionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--brand) hover:text-(--brand-dark) underline underline-offset-2"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--brand) hover:underline"
                     >
                       <span>Get directions on Google Maps</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -317,43 +332,45 @@ export default async function VehicleDetailPage({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2 text-xs sm:text-sm text-(--ink-soft) leading-relaxed">
+                <div className="space-y-3 text-sm text-(--ink-soft) leading-relaxed">
                   <p>
-                    <strong>Approximate area:</strong>{" "}
+                    <strong className="text-(--ink)">Approximate area:</strong>{" "}
                     {vehicle.pickup?.approximateArea || `${destinationName} area`}
                   </p>
-                  <p className="rounded-md bg-(--paper) p-3 border border-(--line)">
-                    This vehicle is listed by an individual owner. The exact pickup point is agreed with the owner after your booking is confirmed.
+                  <p className="text-xs text-(--ink-soft) bg-white p-4 rounded-[16px]">
+                    The exact pickup point is agreed with the owner after your booking is confirmed.
                   </p>
                 </div>
               )}
             </div>
 
-            {/* 7. About the Owner */}
-            <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-              <h2 className="font-display text-lg font-bold text-(--ink) mb-3">
-                About the publisher
+            {/* 8. About the Owner */}
+            <section className="pt-6 border-t border-(--line)">
+              <h2 className="text-xl sm:text-2xl font-bold text-(--ink) tracking-tight mb-4">
+                About the owner
               </h2>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-md bg-(--paper) border border-(--line)">
+              <div className="p-6 rounded-[20px] bg-(--surface) flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-(--ink)">
+                    <span className="font-bold text-base text-(--ink)">
                       {publisherName}
                     </span>
-                    <Badge tone="positive" className="text-[11px]">
+                    <span className="rounded-full bg-(--brand-tint) px-2.5 py-0.5 text-xs font-semibold text-(--brand)">
                       Verified
-                    </Badge>
+                    </span>
                   </div>
-                  <span className="text-xs text-(--ink-soft) block mt-1 capitalize">
-                    {isAgent ? "Local Rental Shop" : "Individual Host"} in {destinationName}
+                  <span className="text-xs text-(--ink-soft) block mt-1">
+                    {isAgent ? "Local Rental Shop" : "Individual Owner"} in {destinationName}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-(--ink-soft)">
+                <div className="flex items-center gap-6 text-xs text-(--ink-soft)">
                   {vehicle.publisherProfile?.reliability?.score ? (
                     <div>
-                      <span className="text-[11px] text-(--ink-soft) block">Reliability</span>
-                      <span className="font-bold text-sm text-(--brand)">
+                      <span className="text-[11px] text-(--ink-soft) block">
+                        Reliability
+                      </span>
+                      <span className="font-bold text-base text-(--brand)">
                         {vehicle.publisherProfile.reliability.score}%
                       </span>
                     </div>
@@ -361,17 +378,19 @@ export default async function VehicleDetailPage({
 
                   {vehicle.tripsCompleted ? (
                     <div>
-                      <span className="text-[11px] text-(--ink-soft) block">Trips</span>
-                      <span className="font-bold text-sm text-(--ink)">
+                      <span className="text-[11px] text-(--ink-soft) block">
+                        Trips
+                      </span>
+                      <span className="font-bold text-base text-(--ink)">
                         {vehicle.tripsCompleted}
                       </span>
                     </div>
                   ) : null}
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* 8. Reviews Section */}
+            {/* 9. Reviews Section */}
             <VehicleReviews
               vehicleId={vehicle._id}
               ratingAvg={vehicle.ratingAvg}
@@ -379,8 +398,8 @@ export default async function VehicleDetailPage({
             />
           </div>
 
-          {/* Right Column (1/3): Booking Panel */}
-          <div className="lg:col-span-1">
+          {/* Right Column (5 cols): Sticky Booking Panel */}
+          <div className="lg:col-span-5">
             <BookingPanel
               vehicle={vehicle}
               initialFrom={from}
@@ -392,4 +411,3 @@ export default async function VehicleDetailPage({
     </main>
   );
 }
-
