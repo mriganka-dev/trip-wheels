@@ -14,6 +14,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { ISSUE_STATUS_CONFIG, ISSUE_TYPE_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import type { Issue } from "@/types/issue";
+import { ChevronRight } from "lucide-react";
 
 export default function IssuesListPage() {
   const router = useRouter();
@@ -36,26 +37,26 @@ export default function IssuesListPage() {
   return (
     <div className="py-8 sm:py-12">
       <Container size="default">
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
+            <h1 className="text-2xl sm:text-3xl font-bold text-(--ink) tracking-tight">
               My Reported Issues
             </h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-sm text-(--ink-soft)">
               Track disputes, vehicle mismatch reports, and resolution updates.
             </p>
           </div>
 
-          {/* Status filter tabs */}
-          <div className="flex flex-wrap gap-1.5 rounded-lg border border-line bg-paper-card p-1 text-xs">
+          {/* Status filter pill tabs */}
+          <div className="flex flex-wrap gap-1 rounded-full bg-(--surface) p-1 text-xs">
             {["all", "open", "under_review", "resolved", "dismissed"].map((s) => (
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`rounded-md px-3 py-1 font-medium capitalize transition-colors ${
+                className={`rounded-full px-4 py-2 font-semibold capitalize transition-all ${
                   statusFilter === s
-                    ? "bg-brand text-white"
-                    : "text-ink-muted hover:text-ink"
+                    ? "bg-white text-(--ink) shadow-2xs"
+                    : "text-(--ink-soft) hover:text-(--ink)"
                 }`}
               >
                 {s === "all" ? "All" : s.replace("_", " ")}
@@ -65,10 +66,10 @@ export default function IssuesListPage() {
         </header>
 
         {isLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
+          <div className="space-y-4">
+            <Skeleton className="h-24 w-full rounded-[20px]" />
+            <Skeleton className="h-24 w-full rounded-[20px]" />
+            <Skeleton className="h-24 w-full rounded-[20px]" />
           </div>
         ) : isError ? (
           <ErrorState
@@ -86,7 +87,7 @@ export default function IssuesListPage() {
             }}
           />
         ) : (
-          <div className="rounded-lg border border-line bg-paper-card divide-y divide-line overflow-hidden">
+          <div className="space-y-3">
             {issues.map((issue) => {
               const statusMeta = ISSUE_STATUS_CONFIG[issue.status] || {
                 label: issue.status,
@@ -98,31 +99,32 @@ export default function IssuesListPage() {
                 <Link
                   key={issue._id}
                   href={`/issues/${issue._id}`}
-                  className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-paper-light transition-colors"
+                  className="flex flex-col gap-3 rounded-[20px] bg-(--surface) p-5 sm:p-6 border-0 shadow-none hover:bg-(--surface-dark)/50 transition-colors sm:flex-row sm:items-center sm:justify-between group"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-ink">
+                  <div className="space-y-1.5 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-sm text-(--ink) group-hover:text-(--brand) transition-colors">
                         {typeLabel}
                       </span>
-                      <span className="text-ink-muted text-xs">•</span>
-                      <span className="font-mono text-xs font-medium text-brand">
+                      <span className="text-(--ink-soft) text-xs">•</span>
+                      <span className="font-mono text-xs font-bold text-(--brand)">
                         Booking {issue.booking?.bookingCode || "Booking"}
                       </span>
                     </div>
 
-                    <p className="text-xs text-ink-muted line-clamp-1 max-w-xl">
+                    <p className="text-xs text-(--ink-soft) line-clamp-2 max-w-xl leading-relaxed">
                       {issue.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
-                    <span className="text-xs text-ink-muted">
+                  <div className="flex items-center gap-4 shrink-0 sm:self-center">
+                    <span className="text-xs font-medium text-(--ink-soft)">
                       {formatDate(issue.createdAt)}
                     </span>
                     <Badge tone={statusMeta.tone}>
                       {statusMeta.label}
                     </Badge>
+                    <ChevronRight className="h-4 w-4 text-(--ink-soft) group-hover:text-(--ink) transition-colors hidden sm:block" />
                   </div>
                 </Link>
               );

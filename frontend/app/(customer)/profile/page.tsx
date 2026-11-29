@@ -25,6 +25,7 @@ import {
 } from "@/lib/push";
 import { isIos, isStandalone } from "@/lib/pwa";
 import type { User } from "@/types/auth";
+import { Info, LogOut } from "lucide-react";
 
 interface ProfileContentProps {
   user: User;
@@ -245,28 +246,28 @@ function ProfileContent({
     <div className="py-8 sm:py-12">
       <Container size="default">
         <header className="mb-8">
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
+          <h1 className="text-2xl sm:text-3xl font-bold text-(--ink) tracking-tight">
             Account Settings
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 text-sm text-(--ink-soft)">
             Manage your personal profile, notification preferences, and security.
           </p>
         </header>
 
         <div className="max-w-2xl space-y-8">
           {/* Personal Information */}
-          <section className="rounded-lg border border-line bg-paper-card p-6">
-            <h2 className="font-serif text-lg font-bold text-ink mb-4">
+          <section className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+            <h2 className="text-lg font-bold text-(--ink) mb-5">
               Personal Information
             </h2>
 
             {/* Avatar Row */}
-            <div className="flex items-center gap-4 pb-6 mb-6 border-b border-line">
+            <div className="flex items-center gap-5 pb-6 mb-6 border-b border-(--line)">
               <Avatar
                 src={activeAvatarUrl}
                 name={user.fullName}
                 size="lg"
-                className="h-16 w-16 text-lg border border-line"
+                className="h-16 w-16 text-lg border border-(--line) shrink-0"
               />
 
               <div>
@@ -287,11 +288,11 @@ function ProfileContent({
                 >
                   Change Photo
                 </Button>
-                <p className="mt-1 text-[11px] text-ink-muted">
+                <p className="mt-1.5 text-[11px] text-(--ink-soft)">
                   JPG, PNG, or WebP. Max 5 MB.
                 </p>
                 {avatarError && (
-                  <p className="mt-1 text-xs text-rose-700">{avatarError}</p>
+                  <p className="mt-1 text-xs text-red-600 font-medium">{avatarError}</p>
                 )}
               </div>
             </div>
@@ -313,9 +314,9 @@ function ProfileContent({
                   value={user.email}
                   disabled
                   readOnly
-                  className="bg-paper-light text-ink-muted cursor-not-allowed"
+                  className="bg-(--surface-dark)/40 text-(--ink-soft) cursor-not-allowed"
                 />
-                <span className="text-[11px] text-ink-muted mt-1">
+                <span className="text-[11px] text-(--ink-soft) mt-1 block">
                   Email cannot be changed directly. Contact support if you need assistance.
                 </span>
               </Field>
@@ -331,19 +332,19 @@ function ProfileContent({
               </Field>
 
               {/* Required advisory notice from prompt */}
-              <div className="rounded-md border border-line bg-paper-light p-3 text-xs text-ink-muted">
-                <strong className="font-semibold text-ink">Please note: </strong>
+              <div className="rounded-[16px] bg-white p-4 text-xs text-(--ink-soft) shadow-2xs">
+                <strong className="font-bold text-(--ink)">Please note: </strong>
                 Changing your phone number requires re-confirmation by our support team, and resets confirmation until verified.
               </div>
 
               {profileSuccess && (
-                <div className="rounded border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                <div className="rounded-[16px] border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 font-medium">
                   {profileSuccess}
                 </div>
               )}
 
               {profileError && (
-                <div className="rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                <div className="rounded-[16px] border border-red-200 bg-red-50 p-3.5 text-xs text-red-800 font-medium">
                   {profileError}
                 </div>
               )}
@@ -361,52 +362,53 @@ function ProfileContent({
           </section>
 
           {/* Notification Preferences */}
-          <section className="rounded-lg border border-line bg-paper-card p-6">
-            <h2 className="font-serif text-lg font-bold text-ink mb-1">
+          <section className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+            <h2 className="text-lg font-bold text-(--ink) mb-1">
               Notification Preferences
             </h2>
-            <p className="text-xs text-ink-muted mb-4">
+            <p className="text-xs text-(--ink-soft) mb-4">
               Choose how you want to be notified about bookings and account activity.
             </p>
 
             {/* Critical alert reminder requirement */}
-            <div className="rounded-md border border-brand/20 bg-brand-tint p-3 text-xs text-brand-dark mb-4">
-              Alerts about your bookings are always sent for critical events.
+            <div className="rounded-[16px] bg-(--brand-tint) p-4 text-xs text-(--brand) font-semibold mb-5 flex items-start gap-2.5">
+              <Info className="h-4 w-4 shrink-0 text-(--brand) mt-0.5" />
+              <span>Alerts about your bookings are always sent for critical events.</span>
             </div>
 
             <form onSubmit={handlePreferencesSubmit} className="space-y-4">
-              <label className="flex items-start gap-3 rounded-md border border-line bg-paper-light p-3.5 cursor-pointer">
+              <label className="flex items-start gap-3.5 rounded-[16px] bg-white p-4 shadow-2xs cursor-pointer hover:bg-(--surface)/50 transition-colors">
                 <Checkbox
                   checked={inApp}
                   onChange={(e) => setInApp(e.target.checked)}
                   className="mt-0.5"
                 />
                 <div className="text-sm">
-                  <span className="font-semibold text-ink">In-App Notifications</span>
-                  <p className="text-xs text-ink-muted">
+                  <span className="font-bold text-(--ink)">In-App Notifications</span>
+                  <p className="text-xs text-(--ink-soft) mt-0.5">
                     Display notification badges and alerts inside Trip Wheels.
                   </p>
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 rounded-md border border-line bg-paper-light p-3.5 cursor-pointer">
+              <label className="flex items-start gap-3.5 rounded-[16px] bg-white p-4 shadow-2xs cursor-pointer hover:bg-(--surface)/50 transition-colors">
                 <Checkbox
                   checked={emailPref}
                   onChange={(e) => setEmailPref(e.target.checked)}
                   className="mt-0.5"
                 />
                 <div className="text-sm">
-                  <span className="font-semibold text-ink">Email Notifications</span>
-                  <p className="text-xs text-ink-muted">
+                  <span className="font-bold text-(--ink)">Email Notifications</span>
+                  <p className="text-xs text-(--ink-soft) mt-0.5">
                     Receive confirmation receipts, owner response alerts, and reminders via email.
                   </p>
                 </div>
               </label>
 
               {/* Push Notifications with real device subscription wiring */}
-              <div className="rounded-md border border-line bg-paper-light p-3.5 space-y-2">
+              <div className="rounded-[16px] bg-white p-4 shadow-2xs space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-3.5">
                     <Checkbox
                       checked={pushStatus === "on"}
                       disabled={isPushToggling || pushStatus === "blocked" || pushStatus === "not_supported"}
@@ -416,7 +418,7 @@ function ProfileContent({
                     />
                     <label htmlFor="push-toggle" className="text-sm cursor-pointer">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-ink">Push Notifications</span>
+                        <span className="font-bold text-(--ink)">Push Notifications</span>
                         <Badge
                           tone={
                             pushStatus === "on"
@@ -435,7 +437,7 @@ function ProfileContent({
                             : "Off"}
                         </Badge>
                       </div>
-                      <p className="text-xs text-ink-muted mt-0.5">
+                      <p className="text-xs text-(--ink-soft) mt-0.5">
                         We will tell you when the owner accepts, and about changes to your trip.
                       </p>
                     </label>
@@ -455,10 +457,10 @@ function ProfileContent({
 
                 {pushMessage && (
                   <p
-                    className={`text-xs p-2 rounded border ${
+                    className={`text-xs p-3 rounded-[12px] border ${
                       pushStatus === "blocked"
-                        ? "border-rose-200 bg-rose-50 text-rose-800"
-                        : "border-line bg-paper text-ink"
+                        ? "border-red-200 bg-red-50 text-red-800"
+                        : "border-(--line) bg-(--surface) text-(--ink)"
                     }`}
                   >
                     {pushMessage}
@@ -467,7 +469,7 @@ function ProfileContent({
               </div>
 
               {prefsSuccess && (
-                <div className="rounded border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+                <div className="rounded-[16px] border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 font-medium">
                   {prefsSuccess}
                 </div>
               )}
@@ -485,16 +487,16 @@ function ProfileContent({
           </section>
 
           {/* Change Password */}
-          <section className="rounded-lg border border-line bg-paper-card p-6">
-            <h2 className="font-serif text-lg font-bold text-ink mb-1">
+          <section className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+            <h2 className="text-lg font-bold text-(--ink) mb-1">
               Change Password
             </h2>
             {user.hasPassword === false ? (
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs text-(--ink-soft) mt-2">
                 You signed in with Google. To add a password, use{" "}
                 <Link
                   href="/forgot-password"
-                  className="font-medium text-(--brand) hover:text-(--brand-dark) underline underline-offset-2"
+                  className="font-bold text-(--brand) hover:text-(--brand-dark) underline underline-offset-2"
                 >
                   Reset password
                 </Link>
@@ -502,7 +504,7 @@ function ProfileContent({
               </p>
             ) : (
               <>
-                <p className="text-xs text-ink-muted mb-4">
+                <p className="text-xs text-(--ink-soft) mb-4">
                   Keep your account secure by choosing a strong password.
                 </p>
 
@@ -527,19 +529,19 @@ function ProfileContent({
                       required
                       disabled={isChangingPassword}
                     />
-                    <span className="text-[11px] text-ink-muted mt-1">
+                    <span className="text-[11px] text-(--ink-soft) mt-1 block">
                       At least 8 characters with at least one letter and one number.
                     </span>
                   </Field>
 
                   {passwordSuccess && (
-                    <div className="rounded border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+                    <div className="rounded-[16px] border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 font-medium">
                       {passwordSuccess}
                     </div>
                   )}
 
                   {passwordError && (
-                    <div className="rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+                    <div className="rounded-[16px] border border-red-200 bg-red-50 p-3.5 text-xs text-red-800 font-medium">
                       {passwordError}
                     </div>
                   )}
@@ -559,12 +561,12 @@ function ProfileContent({
           </section>
 
           {/* Sign Out */}
-          <section className="rounded-lg border border-line bg-paper-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <section className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h2 className="font-serif text-base font-bold text-ink">
+              <h2 className="text-base font-bold text-(--ink)">
                 Sign Out
               </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
+              <p className="mt-0.5 text-xs text-(--ink-soft)">
                 End your active session on this browser.
               </p>
             </div>
@@ -575,6 +577,7 @@ function ProfileContent({
               onClick={() => logout()}
               isLoading={isLoggingOut}
             >
+              <LogOut className="mr-1.5 h-4 w-4" />
               Sign out of account
             </Button>
           </section>
@@ -591,8 +594,8 @@ export default function ProfilePage() {
     return (
       <div className="py-8 sm:py-12">
         <Container size="default">
-          <Skeleton className="h-8 w-48 mb-6" />
-          <Skeleton className="h-64 w-full max-w-2xl" />
+          <Skeleton className="h-8 w-48 mb-6 rounded-[12px]" />
+          <Skeleton className="h-64 w-full max-w-2xl rounded-[24px]" />
         </Container>
       </div>
     );

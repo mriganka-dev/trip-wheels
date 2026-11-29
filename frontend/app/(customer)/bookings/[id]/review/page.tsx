@@ -13,6 +13,8 @@ import { getBookingById } from "@/lib/api/bookings";
 import { createBookingReview } from "@/lib/api/reviews";
 import { queryKeys } from "@/lib/query-keys";
 import type { Review } from "@/types/review";
+import { Rating, RatingInput } from "@/components/ui/rating";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 interface ReviewPageProps {
   params: Promise<{ id: string }>;
@@ -69,10 +71,10 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
 
   if (isLoading) {
     return (
-      <div className="py-10">
+      <div className="py-8 sm:py-12">
         <Container size="default">
-          <Skeleton className="h-6 w-36 mb-4" />
-          <Skeleton className="h-40 w-full max-w-xl" />
+          <Skeleton className="h-6 w-36 mb-4 rounded-[12px]" />
+          <Skeleton className="h-48 w-full max-w-xl rounded-[24px]" />
         </Container>
       </div>
     );
@@ -117,80 +119,52 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
     });
   };
 
-  const activeRating = hoverRating !== null ? hoverRating : rating;
-
   return (
     <div className="py-8 sm:py-12">
       <Container size="default">
         <div className="mb-4">
           <Link
             href={`/bookings/${id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-(--brand) hover:underline"
           >
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to Booking {booking.bookingCode}
           </Link>
         </div>
 
         <div className="max-w-xl">
           <header className="mb-6">
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
               Trip Feedback
             </span>
-            <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-ink">
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-(--ink) tracking-tight">
               Leave a Review
             </h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-sm text-(--ink-soft)">
               {activeVehicle.brand} {activeVehicle.model} ({activeVehicle.year})
             </p>
           </header>
 
           {/* If already submitted */}
           {submittedReview ? (
-            <div className="rounded-lg border border-line bg-paper-card p-6 space-y-4">
-              <div className="flex items-center gap-2 text-emerald-800">
-                <svg
-                  className="h-5 w-5 text-emerald-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <h2 className="font-serif font-bold text-base">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none space-y-5">
+              <div className="flex items-center gap-2.5 text-emerald-800">
+                <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                <h2 className="text-lg font-bold text-(--ink)">
                   Thank you for your review!
                 </h2>
               </div>
 
-              <div className="rounded-md border border-line bg-paper-light p-4 space-y-2">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <svg
-                      key={s}
-                      className={`h-5 w-5 ${
-                        s <= submittedReview.rating ? "text-amber-500 fill-amber-500" : "text-gray-300"
-                      }`}
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  ))}
-                  <span className="ml-2 text-xs font-semibold text-ink">
+              <div className="rounded-[16px] bg-white p-5 shadow-2xs space-y-3">
+                <div className="flex items-center gap-2">
+                  <Rating score={submittedReview.rating} size="md" />
+                  <span className="text-xs font-bold text-(--ink)">
                     {submittedReview.rating} out of 5
                   </span>
                 </div>
 
                 {submittedReview.comment && (
-                  <p className="text-sm text-ink leading-relaxed">
+                  <p className="text-sm text-(--ink) leading-relaxed">
                     &quot;{submittedReview.comment}&quot;
                   </p>
                 )}
@@ -200,7 +174,7 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
                     {submittedReview.tags.map((t) => (
                       <span
                         key={t}
-                        className="rounded bg-paper px-2 py-0.5 text-xs text-ink-muted border border-line"
+                        className="rounded-full bg-(--surface) px-2.5 py-1 text-xs font-medium text-(--ink)"
                       >
                         {t}
                       </span>
@@ -219,14 +193,14 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
             </div>
           ) : status !== "completed" ? (
             /* Not completed check */
-            <div className="rounded-lg border border-line bg-paper-card p-6">
-              <h2 className="font-serif font-bold text-base text-ink">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+              <h2 className="text-lg font-bold text-(--ink)">
                 Review Not Yet Available
               </h2>
-              <p className="mt-1 text-sm text-ink-muted leading-relaxed">
+              <p className="mt-1 text-sm text-(--ink-soft) leading-relaxed">
                 Reviews can only be submitted after your trip has been marked as completed.
               </p>
-              <div className="mt-4">
+              <div className="mt-5">
                 <Link href={`/bookings/${id}`}>
                   <Button variant="secondary" size="sm">
                     Back to Booking
@@ -236,14 +210,14 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
             </div>
           ) : isWindowExpired ? (
             /* Window expired check */
-            <div className="rounded-lg border border-line bg-paper-card p-6">
-              <h2 className="font-serif font-bold text-base text-ink">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+              <h2 className="text-lg font-bold text-(--ink)">
                 Review Window Expired
               </h2>
-              <p className="mt-1 text-sm text-ink-muted leading-relaxed">
+              <p className="mt-1 text-sm text-(--ink-soft) leading-relaxed">
                 The 14-day review window for this trip has closed. Reviews cannot be submitted after 14 days of trip completion.
               </p>
-              <div className="mt-4">
+              <div className="mt-5">
                 <Link href={`/bookings/${id}`}>
                   <Button variant="secondary" size="sm">
                     Back to Booking
@@ -255,52 +229,25 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
             /* Review Form */
             <form
               onSubmit={handleSubmit}
-              className="rounded-lg border border-line bg-paper-card p-6 space-y-6"
+              className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none space-y-6"
             >
               {/* Star Rating as accessible radio group */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-(--ink-soft) mb-3">
                   Overall Experience (Rating)
                 </label>
-                <fieldset className="flex items-center gap-1.5" role="radiogroup" aria-label="Star rating">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <label
-                      key={star}
-                      className="cursor-pointer p-1 rounded hover:bg-paper-light focus-within:ring-2 focus-within:ring-brand"
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(null)}
-                    >
-                      <input
-                        type="radio"
-                        name="rating"
-                        value={star}
-                        checked={rating === star}
-                        onChange={() => setRating(star)}
-                        className="sr-only"
-                        aria-label={STAR_LABELS[star]}
-                      />
-                      <svg
-                        className={`h-7 w-7 transition-colors ${
-                          star <= activeRating
-                            ? "text-amber-500 fill-amber-500"
-                            : "text-gray-300"
-                        }`}
-                        viewBox="0 0 20 20"
-                        aria-hidden="true"
-                      >
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    </label>
-                  ))}
-                  <span className="ml-2 font-serif text-sm font-semibold text-ink">
-                    {STAR_LABELS[activeRating]}
-                  </span>
-                </fieldset>
+                <RatingInput
+                  value={rating}
+                  onChange={setRating}
+                  hoverValue={hoverRating}
+                  onHoverChange={setHoverRating}
+                  labels={STAR_LABELS}
+                />
               </div>
 
               {/* Tag selector */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-(--ink-soft) mb-2.5">
                   Highlights (optional)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -311,10 +258,10 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
                         type="button"
                         key={tag}
                         onClick={() => toggleTag(tag)}
-                        className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
                           isSelected
-                            ? "bg-brand text-white border-brand"
-                            : "bg-paper-light border-line text-ink hover:border-ink-muted"
+                            ? "bg-(--brand) text-white border-(--brand)"
+                            : "bg-white border-(--line) text-(--ink) hover:border-(--ink-soft)"
                         }`}
                       >
                         {tag}
@@ -326,14 +273,14 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
 
               {/* Comment */}
               <div>
-                <div className="flex justify-between items-baseline mb-1.5">
+                <div className="flex justify-between items-baseline mb-2">
                   <label
                     htmlFor="review-comment"
-                    className="text-xs font-semibold uppercase tracking-wider text-ink-muted"
+                    className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)"
                   >
                     Your Feedback (optional)
                   </label>
-                  <span className="text-[11px] text-ink-muted">
+                  <span className="text-[11px] text-(--ink-soft)">
                     {comment.length} / 1000 characters
                   </span>
                 </div>
@@ -348,7 +295,7 @@ export default function BookingReviewPage({ params }: ReviewPageProps) {
               </div>
 
               {mutation.isError && (
-                <div className="rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                <div className="rounded-[16px] border border-red-200 bg-red-50 p-4 text-xs text-red-800">
                   {mutation.error instanceof Error
                     ? mutation.error.message
                     : "Failed to submit review. Please try again."}
