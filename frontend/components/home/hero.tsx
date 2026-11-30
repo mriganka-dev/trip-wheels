@@ -24,7 +24,7 @@ export function Hero({
       {/* Outer rounded hero container */}
       <div
         className={clsx(
-          "relative w-full rounded-[32px] overflow-hidden min-h-[580px] md:min-h-[640px] flex flex-col justify-between",
+          "relative w-full rounded-[32px] overflow-hidden min-h-[580px] md:min-h-[640px] lg:min-h-[680px] flex flex-col justify-between",
           hasPhoto ? "bg-(--brand)" : "bg-(--brand)"
         )}
       >
@@ -39,8 +39,8 @@ export function Hero({
               className="object-cover object-center select-none"
               sizes="100vw"
             />
-            {/* Flat black overlay at 25% for AA contrast, no gradients */}
-            <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+            {/* Flat black overlay at 18% for AA contrast, no gradients */}
+            <div className="absolute inset-0 bg-black/18 pointer-events-none" />
           </>
         )}
 
