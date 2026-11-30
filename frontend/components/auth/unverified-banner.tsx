@@ -4,12 +4,15 @@ import React from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useMounted } from "@/hooks/use-mounted";
 import { Container } from "@/components/layout/container";
 
 export function UnverifiedEmailBanner() {
   const { user, isAuthenticated, isEmailVerified } = useAuth();
+  const mounted = useMounted();
 
   if (
+    !mounted ||
     !isAuthenticated ||
     !user ||
     isEmailVerified ||

@@ -13,7 +13,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={clsx(
-        "inline-flex items-center gap-1 border-b border-(--line) w-full bg-transparent p-0",
+        "inline-flex items-center gap-1.5 p-1 bg-(--surface) rounded-[14px]",
         className
       )}
       {...props}
@@ -28,10 +28,9 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={clsx(
-        "inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium text-(--ink-soft)",
-        "border-b-2 border-transparent transition-colors cursor-pointer",
-        "hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-2",
-        "data-[state=active]:border-(--brand) data-[state=active]:text-(--brand)",
+        "inline-flex items-center justify-center h-[48px] px-7 rounded-[12px] text-sm font-medium transition-colors cursor-pointer select-none",
+        "text-(--ink-soft) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-2",
+        "data-[state=active]:bg-(--ink) data-[state=active]:text-white",
         className
       )}
       {...props}
@@ -53,4 +52,3 @@ export function TabsContent({
     />
   );
 }
-

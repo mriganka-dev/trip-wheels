@@ -12,9 +12,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         disabled={disabled}
         className={clsx(
-          "w-full rounded-md border bg-(--surface) px-3 py-2 text-sm text-(--ink) placeholder:text-(--ink-soft)",
-          "transition-colors disabled:cursor-not-allowed disabled:bg-(--paper) disabled:opacity-70",
-          "focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-1",
+          "w-full h-[52px] rounded-[12px] border bg-white px-4 text-base sm:text-sm text-(--ink) placeholder:text-(--ink-soft)",
+          "transition-colors disabled:cursor-not-allowed disabled:bg-(--surface) disabled:opacity-70",
+          "focus:outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent",
           hasError ? "border-(--negative)" : "border-(--line)",
           className
         )}
@@ -25,4 +25,3 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = "Input";
-

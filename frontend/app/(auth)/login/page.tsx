@@ -64,23 +64,20 @@ function LoginForm() {
   };
 
   return (
-    <div className="rounded-md border border-(--line) bg-(--surface) p-6 sm:p-8">
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-          Welcome Back
-        </span>
-        <h1 className="mt-1 text-2xl font-bold font-display text-(--ink)">
+    <div className="rounded-[24px] bg-white p-6 sm:p-10 shadow-[var(--shadow-panel)]">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-(--ink)">
           Sign in
         </h1>
-        <p className="mt-1 text-xs text-(--ink-soft)">
-          Access your bookings, saved destinations and trip alerts.
+        <p className="mt-2 text-sm text-(--ink-soft)">
+          Access your bookings, saved vehicles, and trip alerts.
         </p>
       </div>
 
       {verifiedParam && (
         <div
           role="status"
-          className="mb-6 rounded-md border border-(--brand) bg-(--brand-tint) p-3 text-xs text-(--brand-dark)"
+          className="mb-6 rounded-[12px] bg-(--brand-tint) p-3.5 text-xs font-medium text-(--brand-dark)"
         >
           Your email has been verified. You can now sign in to your account.
         </div>
@@ -91,13 +88,13 @@ function LoginForm() {
       {serverError && (
         <div
           role="alert"
-          className="mb-6 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-(--negative)"
+          className="mb-6 rounded-[12px] bg-red-50 p-3.5 text-xs font-medium text-(--negative)"
         >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Field
           label="Email or mobile number"
           htmlFor="emailOrPhone"
@@ -131,9 +128,9 @@ function LoginForm() {
         <div className="flex items-center justify-end">
           <Link
             href="/forgot-password"
-            className="text-xs font-medium text-(--brand) hover:text-(--brand-dark)"
+            className="text-xs font-semibold text-(--brand) hover:text-(--brand-dark)"
           >
-            Forgot password?
+            Forgot your password?
           </Link>
         </div>
 
@@ -143,6 +140,7 @@ function LoginForm() {
             variant="primary"
             className="w-full"
             isLoading={isSubmitting}
+            withArrow
           >
             Sign in
           </Button>
@@ -153,7 +151,7 @@ function LoginForm() {
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-(--line)" />
         </div>
-        <span className="relative bg-(--surface) px-2 text-(--ink-soft)">or</span>
+        <span className="relative bg-white px-3 text-(--ink-soft)">or</span>
       </div>
 
       <GoogleButton mode="login" next={nextParam} />
@@ -162,10 +160,10 @@ function LoginForm() {
         If you signed up with Google, use Continue with Google.
       </p>
 
-      <div className="mt-6 border-t border-(--line) pt-4 text-center text-xs text-(--ink-soft)">
-        Don&apos;t have an account yet?{" "}
+      <div className="mt-8 border-t border-(--line) pt-5 text-center text-xs text-(--ink-soft)">
+        Do not have an account?{" "}
         <Link
-          href="/register"
+          href={nextParam ? `/register?next=${encodeURIComponent(nextParam)}` : "/register"}
           className="font-semibold text-(--brand) hover:text-(--brand-dark)"
         >
           Create your account
@@ -179,8 +177,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-md border border-(--line) bg-(--surface) p-8 text-center text-xs text-(--ink-soft)">
-          Loading login form...
+        <div className="rounded-[24px] bg-white p-8 text-center text-xs text-(--ink-soft) shadow-[var(--shadow-panel)]">
+          Loading sign in form...
         </div>
       }
     >
@@ -188,4 +186,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-

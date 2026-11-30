@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, CalendarCheck, Bell, User } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/hooks/use-auth";
+import { useMounted } from "@/hooks/use-mounted";
 import { getNotifications } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -26,6 +27,7 @@ const TABS: TabItem[] = [
 export function MobileTabBar() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuth();
+  const mounted = useMounted();
 
   const { data } = useQuery({
     queryKey: queryKeys.notifications.all(),
@@ -40,7 +42,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-(--line) bg-(--surface) px-2 flex items-center justify-around"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-(--line) bg-white px-2 flex items-center justify-around"
     >
       {TABS.map((tab) => {
         const Icon = tab.icon;
@@ -62,8 +64,8 @@ export function MobileTabBar() {
           >
             <div className="relative">
               <Icon className="w-5 h-5" />
-              {isAlerts && unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-brand px-0.5 text-[9px] font-bold text-white">
+              {mounted && isAlerts && unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-(--brand) px-0.5 text-[9px] font-bold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -75,4 +77,3 @@ export function MobileTabBar() {
     </nav>
   );
 }
-

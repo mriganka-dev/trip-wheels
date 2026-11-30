@@ -1,17 +1,18 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Container } from "@/components/layout/container";
-import { SearchForm } from "@/components/search/search-form";
-import { SearchFilters } from "@/components/search/search-filters";
-import { ResultsList } from "@/components/vehicle/results-list";
+import { SearchPanel } from "@/components/search/search-panel";
+import { FilterPills } from "@/components/search/filter-pills";
+import { ResultsGrid } from "@/components/search/results-grid";
 import { EmptyResults } from "@/components/search/empty-results";
 import { ErrorState } from "@/components/ui/error-state";
 import { searchVehicles } from "@/lib/api/vehicles";
 import { getActiveDestinations } from "@/lib/api/destinations";
 import { queryKeys } from "@/lib/query-keys";
+import { APP_NAME } from "@/lib/constants";
 import type { SearchVehiclesParams } from "@/types/vehicle";
 import type { Destination } from "@/types/destination";
 
@@ -47,7 +48,7 @@ function SearchContent() {
     maxDistanceKm: maxDistanceKmParam,
     sort: sortParam,
     page: pageParam,
-    limit: 10,
+    limit: 12,
   };
 
   const { data: destinations } = useQuery<Destination[]>({
@@ -61,6 +62,15 @@ function SearchContent() {
   );
 
   const canSearch = Boolean(destinationParam && fromParam && toParam);
+  const destinationDisplayName = currentDestination?.name || destinationParam;
+
+  useEffect(() => {
+    if (destinationDisplayName) {
+      document.title = `Bikes and cars in ${destinationDisplayName} | ${APP_NAME}`;
+    } else {
+      document.title = `Search bikes and cars | ${APP_NAME}`;
+    }
+  }, [destinationDisplayName]);
 
   const {
     data: searchData,
@@ -96,80 +106,90 @@ function SearchContent() {
     if (fromParam) nextQuery.set("from", fromParam);
     if (toParam) nextQuery.set("to", toParam);
     if (typeParam) nextQuery.set("type", typeParam);
+    nextQuery.set("page", "1");
     router.push(`/search?${nextQuery.toString()}`);
   };
 
-  const destinationDisplayName = currentDestination?.name || destinationParam;
-
   return (
-    <main className="py-8 bg-(--paper) min-h-screen">
+    <main className="py-8 md:py-12 min-h-screen">
       <Container>
-        {/* Top search form */}
+        {/* Title block */}
+        <div className="mb-6">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-(--ink) tracking-tight">
+            {destinationDisplayName
+              ? `Bikes and cars in ${destinationDisplayName}`
+              : "Search bikes and cars"}
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-(--ink-soft)">
+            Compare verified rental shops and local owners. Pay when you collect the keys.
+          </p>
+        </div>
+
+        {/* Compact Search Panel */}
         <div className="mb-8">
-          <SearchForm
+          <SearchPanel
             initialDestination={destinationParam}
             initialFrom={fromParam}
             initialTo={toParam}
             initialType={typeParam || "all"}
             destinations={destinations}
-            compact
+            mode="compact"
           />
         </div>
 
         {!canSearch && (
-          <div className="rounded-md border border-(--line) bg-(--surface) p-8 text-center text-sm text-(--ink-soft)">
+          <div className="rounded-[24px] bg-(--surface) p-8 sm:p-12 text-center text-sm text-(--ink-soft) max-w-xl mx-auto">
             Select a destination and rental dates above to view available vehicles.
           </div>
         )}
 
         {canSearch && isError && (
-          <ErrorState
-            title="Unable to load search results"
-            message={
-              error instanceof Error
-                ? error.message
-                : "A network issue prevented loading vehicles. Please try again."
-            }
-            onRetry={() => refetch()}
-          />
+          <div className="py-12">
+            <ErrorState
+              title="Unable to load search results"
+              message={
+                error instanceof Error
+                  ? error.message
+                  : "A network issue prevented loading vehicles. Please try again."
+              }
+              onRetry={() => refetch()}
+            />
+          </div>
         )}
 
-        {canSearch && !isError && searchData && (
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-            {/* Filter sidebar */}
-            <div className="lg:col-span-1">
-              <SearchFilters
-                params={currentParams}
-                landmarks={currentDestination?.landmarks || []}
-                onFilterChange={updateFilters}
-                onClearAll={handleClearAllFilters}
-              />
-            </div>
+        {canSearch && !isError && (
+          <div className="space-y-6">
+            {/* Filter pills row */}
+            <FilterPills
+              params={currentParams}
+              onFilterChange={updateFilters}
+              onClearFilters={handleClearAllFilters}
+            />
 
-            {/* Results column */}
-            <div className="lg:col-span-3">
-              {searchData.items.length === 0 ? (
-                <EmptyResults
-                  destinationName={destinationDisplayName}
-                  suggestions={searchData.suggestions}
-                  from={fromParam}
-                  to={toParam}
-                  onResetFilters={handleClearAllFilters}
-                />
-              ) : (
-                <ResultsList
-                  vehicles={searchData.items}
-                  totalItems={searchData.totalItems}
-                  page={searchData.page}
-                  totalPages={searchData.totalPages}
-                  destinationName={destinationDisplayName}
-                  from={fromParam}
-                  to={toParam}
-                  isLoading={isLoading}
-                  onPageChange={(p) => updateFilters({ page: p })}
-                />
-              )}
-            </div>
+            {/* Results Grid or Empty State */}
+            {searchData && searchData.items.length === 0 ? (
+              <EmptyResults
+                destinationName={destinationDisplayName || "this destination"}
+                suggestions={searchData.suggestions}
+                from={fromParam}
+                to={toParam}
+                onResetFilters={handleClearAllFilters}
+              />
+            ) : (
+              <ResultsGrid
+                vehicles={searchData?.items || []}
+                totalItems={searchData?.totalItems || 0}
+                page={currentParams.page || 1}
+                totalPages={searchData?.totalPages || 1}
+                destinationName={destinationDisplayName}
+                from={fromParam}
+                to={toParam}
+                sort={currentParams.sort}
+                onSortChange={(sort) => updateFilters({ sort, page: 1 })}
+                onPageChange={(page) => updateFilters({ page })}
+                isLoading={isLoading}
+              />
+            )}
           </div>
         )}
       </Container>
@@ -181,9 +201,10 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12">
+        <div className="min-h-screen py-12">
           <Container>
-            <div className="h-24 w-full rounded-md bg-(--line)/40 animate-pulse" />
+            <div className="h-10 w-64 bg-(--surface) animate-pulse rounded-full mb-8" />
+            <div className="h-24 w-full bg-(--surface) animate-pulse rounded-[24px]" />
           </Container>
         </div>
       }
@@ -192,4 +213,3 @@ export default function SearchPage() {
     </Suspense>
   );
 }
-

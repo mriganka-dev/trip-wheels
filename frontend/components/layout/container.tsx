@@ -12,8 +12,8 @@ export function Container({
   ...props
 }: ContainerProps) {
   const sizeClasses = {
-    narrow: "max-w-3xl",
-    default: "max-w-5xl",
+    narrow: "max-w-2xl",
+    default: "max-w-[1200px]",
     wide: "max-w-7xl",
   }[size];
 
@@ -26,4 +26,3 @@ export function Container({
     </div>
   );
 }
-

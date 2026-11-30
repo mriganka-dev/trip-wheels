@@ -3,6 +3,7 @@
 import React from "react";
 import type { BookingPickupDetails } from "@/types/booking";
 import { Map } from "@/components/maps/map";
+import { ExternalLink, MapPin } from "lucide-react";
 
 interface PickupDetailsProps {
   pickup: BookingPickupDetails;
@@ -25,13 +26,13 @@ export function PickupDetails({ pickup }: PickupDetailsProps) {
     : null;
 
   return (
-    <div className="rounded-lg border border-line bg-paper-card p-5">
+    <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
             Pickup Details
           </span>
-          <h3 className="mt-0.5 font-serif text-lg font-bold text-ink">
+          <h3 className="mt-1 text-xl font-bold text-(--ink)">
             {isFixed ? "Station Pickup" : "Doorstep / Flexible Pickup"}
           </h3>
         </div>
@@ -40,49 +41,32 @@ export function PickupDetails({ pickup }: PickupDetailsProps) {
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-(--brand) hover:underline"
           >
             <span>Get directions</span>
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-              />
-            </svg>
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
       </div>
 
       {isFixed ? (
-        <div className="mt-4 space-y-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <div className="mt-5 space-y-4">
+          <div className="rounded-[16px] bg-white p-4 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-(--ink-soft)">
               Address
             </p>
-            <p className="mt-0.5 text-sm text-ink">
+            <p className="mt-1 text-sm font-semibold text-(--ink)">
               {pickup.address || "Address will be provided by the agent."}
             </p>
+            {pickup.landmark && (
+              <p className="mt-1 text-xs text-(--ink-soft)">
+                Landmark: {pickup.landmark}
+              </p>
+            )}
           </div>
 
-          {pickup.landmark && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Landmark
-              </p>
-              <p className="mt-0.5 text-sm text-ink">{pickup.landmark}</p>
-            </div>
-          )}
-
           {hasCoordinates && (
-            <div className="mt-3 overflow-hidden rounded-md border border-line">
+            <div className="overflow-hidden rounded-[16px] border border-(--line)">
               <Map
                 latitude={lat}
                 longitude={lng}
@@ -93,22 +77,22 @@ export function PickupDetails({ pickup }: PickupDetailsProps) {
           )}
         </div>
       ) : (
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-4">
           {pickup.finalizedAt && hasCoordinates ? (
             <>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              <div className="rounded-[16px] bg-white p-4 shadow-2xs">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-(--ink-soft)">
                   Agreed Pickup Point
                 </p>
-                <p className="mt-0.5 text-sm text-ink">{pickup.address}</p>
+                <p className="mt-1 text-sm font-semibold text-(--ink)">{pickup.address}</p>
                 {pickup.landmark && (
-                  <p className="mt-0.5 text-xs text-ink-muted">
+                  <p className="mt-1 text-xs text-(--ink-soft)">
                     Near {pickup.landmark}
                   </p>
                 )}
               </div>
 
-              <div className="mt-3 overflow-hidden rounded-md border border-line">
+              <div className="overflow-hidden rounded-[16px] border border-(--line)">
                 <Map
                   latitude={lat}
                   longitude={lng}
@@ -118,16 +102,23 @@ export function PickupDetails({ pickup }: PickupDetailsProps) {
               </div>
             </>
           ) : (
-            <div className="rounded-md border border-line bg-paper-light p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Approximate Area
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-ink">
-                {pickup.approximateArea || "Local destination area"}
-              </p>
-              <p className="mt-2 text-xs text-ink-muted leading-relaxed">
-                The owner will agree the exact pickup point with you. Call them on the number above.
-              </p>
+            <div className="rounded-[16px] bg-white p-5 shadow-2xs">
+              <div className="flex items-start gap-3">
+                <div className="rounded-full bg-(--brand-tint) p-2 text-(--brand) shrink-0">
+                  <MapPin className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-(--ink-soft)">
+                    Approximate Area
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-(--ink)">
+                    {pickup.approximateArea || "Local destination area"}
+                  </p>
+                  <p className="mt-2 text-xs text-(--ink-soft) leading-relaxed">
+                    The owner will agree the exact pickup point with you. Call them on the number above.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -135,4 +126,3 @@ export function PickupDetails({ pickup }: PickupDetailsProps) {
     </div>
   );
 }
-

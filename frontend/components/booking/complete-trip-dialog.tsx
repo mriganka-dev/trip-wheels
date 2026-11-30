@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
 
 interface CompleteTripDialogProps {
   booking: Booking;
@@ -24,6 +25,7 @@ export function CompleteTripDialog({
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { showToast } = useToast();
 
   const handleComplete = async () => {
     setIsSubmitting(true);
@@ -31,10 +33,13 @@ export function CompleteTripDialog({
 
     try {
       const updated = await completeBooking(booking._id, note.trim() || undefined);
+      showToast("Trip completed successfully. Thank you for riding with us.", "positive");
       onSuccess(updated);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to mark trip as complete. Please try again.");
+      const msg = err instanceof Error ? err.message : "Failed to mark trip as complete. Please try again.";
+      setError(msg);
+      showToast(msg, "negative");
     } finally {
       setIsSubmitting(false);
     }
@@ -45,10 +50,10 @@ export function CompleteTripDialog({
       <DialogContent
         title="Complete Trip"
         description="Confirm that the vehicle has been returned to the owner."
-        className="max-w-md"
+        className="max-w-md rounded-[24px]"
       >
         <div className="space-y-4 py-2">
-          <p className="text-sm text-ink leading-relaxed">
+          <p className="text-sm text-(--ink) leading-relaxed">
             Please confirm that you have returned the vehicle to the owner in good condition and handed back the keys.
           </p>
 
@@ -65,12 +70,12 @@ export function CompleteTripDialog({
           </Field>
 
           {error && (
-            <p className="rounded border border-rose-200 bg-rose-50 p-2 text-xs text-rose-800">
+            <p className="rounded-[12px] border border-red-200 bg-red-50 p-3 text-xs text-red-800">
               {error}
             </p>
           )}
 
-          <div className="flex gap-2 sm:justify-end pt-2">
+          <div className="flex gap-2 sm:justify-end pt-3">
             <Button
               type="button"
               variant="quiet"

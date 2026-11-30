@@ -15,6 +15,7 @@ import { getIssueById, respondToIssue } from "@/lib/api/issues";
 import { queryKeys } from "@/lib/query-keys";
 import { ISSUE_STATUS_CONFIG, ISSUE_TYPE_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
+import { ArrowLeft, ExternalLink, X } from "lucide-react";
 
 interface IssueDetailPageProps {
   params: Promise<{ id: string }>;
@@ -50,10 +51,10 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
 
   if (isLoading) {
     return (
-      <div className="py-10">
+      <div className="py-8 sm:py-12">
         <Container size="default">
-          <Skeleton className="h-6 w-32 mb-4" />
-          <Skeleton className="h-48 w-full max-w-2xl" />
+          <Skeleton className="h-6 w-32 mb-4 rounded-[12px]" />
+          <Skeleton className="h-48 w-full max-w-2xl rounded-[24px]" />
         </Container>
       </div>
     );
@@ -92,42 +93,35 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
         <div className="mb-4 flex items-center justify-between">
           <Link
             href="/issues"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-(--brand) hover:underline"
           >
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to All Issues
           </Link>
 
           {issue.booking?._id && (
             <Link
               href={`/bookings/${issue.booking._id}`}
-              className="text-xs font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-(--brand) hover:underline"
             >
-              View Booking {issue.booking.bookingCode}
+              <span>View Booking {issue.booking.bookingCode}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           )}
         </div>
 
         <div className="max-w-2xl space-y-6">
-          {/* Header */}
-          <header className="rounded-lg border border-line bg-paper-card p-5 sm:p-6">
+          {/* Header Card */}
+          <header className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <span className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
                   Issue Report
                 </span>
-                <h1 className="mt-1 font-serif text-2xl font-bold text-ink">
+                <h1 className="mt-1 text-2xl font-bold text-(--ink) tracking-tight">
                   {typeLabel}
                 </h1>
-                <p className="mt-0.5 text-xs text-ink-muted">
+                <p className="mt-1 text-xs text-(--ink-soft)">
                   Reported on {formatDateTime(issue.createdAt)}
                 </p>
               </div>
@@ -140,11 +134,11 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
             </div>
 
             {/* Description */}
-            <div className="mt-4 pt-4 border-t border-line">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+            <div className="mt-5 pt-5 border-t border-(--line)">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-(--ink-soft) mb-2">
                 Description
               </h2>
-              <p className="text-sm text-ink leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-(--ink) leading-relaxed whitespace-pre-line">
                 {issue.description}
               </p>
             </div>
@@ -152,8 +146,8 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
 
           {/* Evidence Photos */}
           {issue.evidence && issue.evidence.length > 0 && (
-            <div className="rounded-lg border border-line bg-paper-card p-5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-3">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-(--ink-soft) mb-4">
                 Evidence Photos ({issue.evidence.length})
               </h2>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
@@ -162,7 +156,7 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
                     type="button"
                     key={ev.url || idx}
                     onClick={() => setSelectedPhoto(ev.url)}
-                    className="relative h-24 w-full rounded border border-line overflow-hidden bg-paper-light hover:opacity-90 transition-opacity"
+                    className="relative h-24 w-full rounded-[16px] overflow-hidden bg-white shadow-2xs hover:opacity-90 transition-opacity"
                   >
                     <Image
                       src={ev.url}
@@ -179,18 +173,18 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
 
           {/* Owner Response */}
           {issue.response?.text && (
-            <div className="rounded-lg border border-line bg-paper-card p-5">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
                   Owner Response
                 </h2>
                 {issue.response.at && (
-                  <span className="text-[11px] text-ink-muted">
+                  <span className="text-[11px] text-(--ink-soft)">
                     {formatDateTime(issue.response.at)}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-ink leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-(--ink) leading-relaxed whitespace-pre-line mt-2">
                 {issue.response.text}
               </p>
             </div>
@@ -198,9 +192,9 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
 
           {/* Admin Resolution */}
           {issue.resolution?.outcome && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+            <div className="rounded-[24px] border border-emerald-200 bg-emerald-50 p-6 sm:p-8 text-emerald-950">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                   Resolution Decision ({issue.resolution.outcome})
                 </span>
                 {issue.resolution.resolvedAt && (
@@ -211,13 +205,13 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
               </div>
 
               {issue.resolution.adminNote && (
-                <p className="text-sm text-emerald-900 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-emerald-900 leading-relaxed whitespace-pre-line mt-2">
                   {issue.resolution.adminNote}
                 </p>
               )}
 
               {issue.resolution.penaltyApplied && (
-                <p className="mt-2 text-xs font-medium text-emerald-800">
+                <p className="mt-3 text-xs font-bold text-emerald-800">
                   • Corrective penalty was applied in accordance with platform policies.
                 </p>
               )}
@@ -226,24 +220,24 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
 
           {/* Timeline */}
           {issue.timeline && issue.timeline.length > 0 && (
-            <div className="rounded-lg border border-line bg-paper-card p-5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-3">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-(--ink-soft) mb-4">
                 Timeline
               </h2>
               <ol className="space-y-3" role="list">
                 {issue.timeline.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-brand shrink-0" />
+                  <li key={idx} className="flex items-start gap-3 rounded-[16px] bg-white p-3.5 shadow-2xs text-xs">
+                    <div className="mt-1 h-2.5 w-2.5 rounded-full bg-(--brand) shrink-0" />
                     <div className="flex-1">
                       <div className="flex justify-between items-baseline gap-2">
-                        <span className="font-semibold text-ink">
+                        <span className="font-bold text-(--ink)">
                           {typeof item.by === "object" ? item.by.fullName : "Support"}
                         </span>
-                        <span className="text-[11px] text-ink-muted">
+                        <span className="text-[11px] text-(--ink-soft)">
                           {formatDateTime(item.at)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-ink-muted">{item.note}</p>
+                      <p className="mt-1 text-(--ink-soft) leading-relaxed">{item.note}</p>
                     </div>
                   </li>
                 ))}
@@ -255,11 +249,11 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
           {(issue.status === "open" || issue.status === "under_review") && (
             <form
               onSubmit={handleSendResponse}
-              className="rounded-lg border border-line bg-paper-card p-5 space-y-3"
+              className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none space-y-4"
             >
               <label
                 htmlFor="reply-text"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-muted"
+                className="block text-xs font-bold uppercase tracking-wider text-(--ink-soft)"
               >
                 Add Additional Note / Reply
               </label>
@@ -275,7 +269,7 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
               />
 
               {responseMutation.isError && (
-                <p className="text-xs text-rose-700">
+                <p className="text-xs text-red-600 font-medium">
                   {responseMutation.error instanceof Error
                     ? responseMutation.error.message
                     : "Failed to send response."}
@@ -303,26 +297,18 @@ export default function IssueDetailPage({ params }: IssueDetailPageProps) {
             onClick={() => setSelectedPhoto(null)}
           >
             <div
-              className="relative max-h-[90vh] max-w-2xl w-full rounded bg-surface p-2"
+              className="relative max-h-[90vh] max-w-2xl w-full rounded-[24px] bg-white p-4 shadow-panel"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setSelectedPhoto(null)}
-                className="absolute top-3 right-3 z-10 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
+                className="absolute top-4 right-4 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black/80 transition-colors"
                 aria-label="Close photo"
               >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="h-4 w-4" />
               </button>
-              <div className="relative h-[60vh] w-full">
+              <div className="relative h-[60vh] w-full rounded-[16px] overflow-hidden">
                 <Image
                   src={selectedPhoto}
                   alt="Enlarged evidence photo"

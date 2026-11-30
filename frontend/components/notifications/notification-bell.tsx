@@ -75,13 +75,13 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="relative rounded-full p-2 text-ink-muted hover:text-ink hover:bg-paper-light focus:outline-none focus:ring-2 focus:ring-brand transition-colors"
+        className="relative rounded-full p-2 text-(--ink-soft) hover:text-(--ink) hover:bg-(--surface) focus:outline-none focus:ring-2 focus:ring-(--brand) transition-colors"
         aria-label={`Notifications, ${unreadCount} unread`}
         aria-expanded={isOpen}
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
+          <span className="absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-(--brand) px-1 text-[10px] font-bold text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -89,9 +89,9 @@ export function NotificationBell() {
 
       {/* Desktop Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-lg border border-line bg-paper-card shadow-lg z-50 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3 bg-paper-light">
-            <span className="font-serif text-sm font-bold text-ink">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-[24px] bg-white shadow-panel border border-(--line) p-2 overflow-hidden z-50">
+          <div className="flex items-center justify-between border-b border-(--line) px-4 py-3">
+            <span className="text-sm font-bold text-(--ink)">
               Notifications
             </span>
             {unreadCount > 0 && (
@@ -99,16 +99,16 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => markAllMutation.mutate()}
                 disabled={markAllMutation.isPending}
-                className="text-[11px] font-medium text-brand hover:underline"
+                className="text-[11px] font-bold text-(--brand) hover:underline"
               >
                 Mark all as read
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-line">
+          <div className="max-h-80 overflow-y-auto space-y-1 p-1">
             {notifications.length === 0 ? (
-              <div className="p-6 text-center text-xs text-ink-muted">
+              <div className="p-6 text-center text-xs text-(--ink-soft)">
                 No notifications right now.
               </div>
             ) : (
@@ -119,21 +119,21 @@ export function NotificationBell() {
                     key={item._id}
                     type="button"
                     onClick={() => handleNotificationClick(item)}
-                    className={`w-full text-left p-3.5 transition-colors hover:bg-paper-light flex items-start gap-2.5 ${
-                      isUnread ? "bg-brand/5" : ""
+                    className={`w-full text-left p-3 rounded-[16px] transition-colors hover:bg-(--surface) flex items-start gap-2.5 ${
+                      isUnread ? "bg-(--brand-tint)/30" : ""
                     }`}
                   >
                     <div className="mt-1 h-2 w-2 rounded-full shrink-0">
-                      {isUnread && <div className="h-2 w-2 rounded-full bg-brand" />}
+                      {isUnread && <div className="h-2 w-2 rounded-full bg-(--brand)" />}
                     </div>
                     <div className="flex-1">
-                      <p className={`text-xs ${isUnread ? "font-semibold text-ink" : "text-ink"}`}>
+                      <p className={`text-xs ${isUnread ? "font-bold text-(--ink)" : "font-semibold text-(--ink)"}`}>
                         {item.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-ink-muted line-clamp-2 leading-relaxed">
+                      <p className="mt-0.5 text-xs text-(--ink-soft) line-clamp-2 leading-relaxed">
                         {item.body}
                       </p>
-                      <span className="mt-1 block text-[10px] text-ink-muted">
+                      <span className="mt-1 block text-[10px] text-(--ink-soft) font-medium">
                         {formatDateTime(item.createdAt)}
                       </span>
                     </div>
@@ -143,11 +143,11 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="border-t border-line bg-paper-light p-2 text-center">
+          <div className="border-t border-(--line) p-2 text-center">
             <Link
               href="/notifications"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-semibold text-brand hover:underline block py-1"
+              className="text-xs font-bold text-(--brand) hover:underline block py-1"
             >
               View all notifications
             </Link>
@@ -157,4 +157,3 @@ export function NotificationBell() {
     </div>
   );
 }
-

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
@@ -9,13 +10,20 @@ import { Providers } from "@/components/providers";
 import { APP_NAME } from "@/lib/constants";
 import "./globals.css";
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-sans",
+});
+
 export const metadata: Metadata = {
   title: {
     default: `${APP_NAME}: bike and car rental at your destination`,
     template: `%s | ${APP_NAME}`,
   },
   description:
-    "Rent bikes and cars directly from verified rental shops and local owners at your travel destination across India.",
+    "Rent bikes and cars directly from verified rental shops and local owners at your travel destination across India. Pay at pickup with cash or UPI.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -28,7 +36,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1F5C4D",
+  themeColor: "#1650E0",
 };
 
 export default function RootLayout({
@@ -37,16 +45,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Public+Sans:wght@400;500;600&display=swap"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-(--paper) text-(--ink)">
+    <html lang="en" className={`h-full antialiased ${plusJakartaSans.variable}`}>
+      <body className="min-h-full flex flex-col bg-(--background) text-(--ink) font-sans">
         <Providers>
           <SwRegister />
           <Header />

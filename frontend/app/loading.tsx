@@ -5,19 +5,18 @@ export default function RootLoading() {
   return (
     <main className="py-12">
       <Container>
-        <div className="flex flex-col gap-6">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-4 w-96 max-w-full" />
+        <div className="flex flex-col gap-8">
+          <div className="space-y-3">
+            <Skeleton className="h-10 w-72 rounded-[14px]" />
+            <Skeleton className="h-5 w-96 max-w-full rounded-[10px]" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-56 w-full rounded-[24px]" />
+            <Skeleton className="h-56 w-full rounded-[24px]" />
+            <Skeleton className="h-56 w-full rounded-[24px]" />
           </div>
         </div>
       </Container>
     </main>
   );
 }
-

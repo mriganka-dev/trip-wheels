@@ -25,7 +25,7 @@ export function Field({
       {label && (
         <label
           htmlFor={htmlFor}
-          className="text-xs font-semibold uppercase tracking-wider text-(--ink-soft)"
+          className="text-sm font-semibold text-(--ink)"
         >
           {label}
           {required && <span className="ml-1 text-(--negative)">*</span>}
@@ -41,4 +41,3 @@ export function Field({
     </div>
   );
 }
-

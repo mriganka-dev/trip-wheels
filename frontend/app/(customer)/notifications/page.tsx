@@ -13,6 +13,7 @@ import { getPushStatus, subscribeToPush, type PushStatus } from "@/lib/push";
 import { queryKeys } from "@/lib/query-keys";
 import { formatDateTime } from "@/lib/format";
 import type { AppNotification } from "@/types/notification";
+import { Bell } from "lucide-react";
 
 export default function NotificationsPage() {
   const router = useRouter();
@@ -79,12 +80,12 @@ export default function NotificationsPage() {
   return (
     <div className="py-8 sm:py-12">
       <Container size="default">
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
+            <h1 className="text-2xl sm:text-3xl font-bold text-(--ink) tracking-tight">
               Notifications
             </h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-sm text-(--ink-soft)">
               Trip updates, owner responses, and account notices.
             </p>
           </div>
@@ -103,12 +104,12 @@ export default function NotificationsPage() {
 
         {/* Push notification opt-in prompt */}
         {pushStatus === "off" && (
-          <div className="mb-6 rounded-lg border border-line bg-paper-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="mb-6 rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h2 className="font-serif text-sm font-bold text-ink">
+              <h2 className="text-base font-bold text-(--ink)">
                 Turn on push notifications
               </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
+              <p className="mt-1 text-xs text-(--ink-soft)">
                 We will tell you when the owner accepts, and about changes to your trip.
               </p>
             </div>
@@ -118,6 +119,7 @@ export default function NotificationsPage() {
               variant="primary"
               onClick={handleEnablePush}
               isLoading={isSubscribingPush}
+              className="shrink-0 self-start sm:self-center"
             >
               Turn on notifications
             </Button>
@@ -126,9 +128,9 @@ export default function NotificationsPage() {
 
         {isLoading ? (
           <div className="space-y-3">
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full rounded-[20px]" />
+            <Skeleton className="h-20 w-full rounded-[20px]" />
+            <Skeleton className="h-20 w-full rounded-[20px]" />
           </div>
         ) : isError ? (
           <ErrorState
@@ -146,7 +148,7 @@ export default function NotificationsPage() {
             }}
           />
         ) : (
-          <div className="rounded-lg border border-line bg-paper-card divide-y divide-line overflow-hidden">
+          <div className="space-y-3">
             {notifications.map((item) => {
               const isUnread = !item.readAt;
 
@@ -154,13 +156,17 @@ export default function NotificationsPage() {
                 <div
                   key={item._id}
                   onClick={() => handleItemClick(item)}
-                  className={`flex cursor-pointer items-start gap-3 p-4 sm:p-5 transition-colors hover:bg-paper-light ${
-                    isUnread ? "bg-brand/5" : ""
+                  className={`flex cursor-pointer items-start gap-4 rounded-[20px] p-5 transition-all ${
+                    isUnread
+                      ? "bg-(--brand-tint)/40 hover:bg-(--brand-tint)/70 shadow-2xs"
+                      : "bg-(--surface) hover:bg-(--surface-dark)/50"
                   }`}
                 >
-                  <div className="mt-1 flex h-2 w-2 shrink-0 items-center justify-center">
-                    {isUnread && (
-                      <span className="h-2 w-2 rounded-full bg-brand" />
+                  <div className="mt-1 flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+                    {isUnread ? (
+                      <span className="h-2.5 w-2.5 rounded-full bg-(--brand)" />
+                    ) : (
+                      <Bell className="h-4 w-4 text-(--ink-soft)" />
                     )}
                   </div>
 
@@ -168,17 +174,17 @@ export default function NotificationsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                       <h2
                         className={`text-sm ${
-                          isUnread ? "font-bold text-ink" : "font-medium text-ink"
+                          isUnread ? "font-bold text-(--ink)" : "font-semibold text-(--ink)"
                         }`}
                       >
                         {item.title}
                       </h2>
-                      <span className="text-xs text-ink-muted shrink-0">
+                      <span className="text-xs text-(--ink-soft) shrink-0 font-medium">
                         {formatDateTime(item.createdAt)}
                       </span>
                     </div>
 
-                    <p className="text-xs text-ink-muted leading-relaxed">
+                    <p className="text-xs text-(--ink-soft) leading-relaxed">
                       {item.body}
                     </p>
                   </div>

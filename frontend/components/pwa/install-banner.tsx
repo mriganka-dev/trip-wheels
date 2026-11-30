@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { isStandalone, isIos, isPwaPromptDismissed, dismissPwaPrompt } from "@/lib/pwa";
+import { X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -75,10 +76,10 @@ export function InstallBanner() {
   return (
     <aside
       aria-label="Install Trip Wheels App"
-      className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-lg border border-line bg-paper-card p-4 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-[20px] bg-white p-4 shadow-panel border border-(--line) animate-in fade-in slide-in-from-bottom-2 duration-200"
     >
-      <div className="flex items-start gap-3">
-        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-paper-light">
+      <div className="flex items-start gap-3.5">
+        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[14px] bg-(--surface)">
           <Image
             src="/icons/icon-192.png"
             alt="Trip Wheels"
@@ -89,21 +90,21 @@ export function InstallBanner() {
         </div>
 
         <div className="flex-1">
-          <h3 className="font-serif text-sm font-bold text-ink">
+          <h3 className="text-sm font-bold text-(--ink)">
             Install Trip Wheels
           </h3>
 
           {showInstallPrompt && (
-            <p className="mt-0.5 text-xs text-ink-muted leading-relaxed">
+            <p className="mt-1 text-xs text-(--ink-soft) leading-relaxed">
               Install the app on your home screen for quick booking alerts and offline access.
             </p>
           )}
 
           {showIosBanner && (
-            <p className="mt-0.5 text-xs text-ink-muted leading-relaxed">
+            <p className="mt-1 text-xs text-(--ink-soft) leading-relaxed">
               Install on your iPhone: tap{" "}
-              <span className="font-semibold text-ink">Share</span>, then{" "}
-              <span className="font-semibold text-ink">Add to Home Screen</span>.
+              <span className="font-bold text-(--ink)">Share</span>, then{" "}
+              <span className="font-bold text-(--ink)">Add to Home Screen</span>.
             </p>
           )}
 
@@ -123,18 +124,10 @@ export function InstallBanner() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="rounded p-1 text-ink-muted hover:text-ink hover:bg-paper-light"
+          className="rounded-full p-1 text-(--ink-soft) hover:text-(--ink) hover:bg-(--surface) transition-colors"
           aria-label="Close install prompt"
         >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X className="h-4 w-4" />
         </button>
       </div>
     </aside>

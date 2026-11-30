@@ -13,18 +13,18 @@ export function Badge({
   tone = "neutral",
   ...props
 }: BadgeProps) {
-  const toneClasses = {
-    neutral: "bg-(--paper) text-(--ink) border-(--line)",
-    positive: "bg-(--brand-tint) text-(--brand-dark) border-(--brand)",
-    negative: "bg-red-50 text-(--negative) border-red-200",
-    warning: "bg-amber-50 text-(--warning) border-amber-200",
-  }[tone];
+  const toneClasses: Record<BadgeTone, string> = {
+    neutral: "bg-(--surface) text-(--ink)",
+    positive: "bg-(--brand-tint) text-(--brand-dark)",
+    warning: "bg-amber-50 text-(--warning)",
+    negative: "bg-red-50 text-(--negative)",
+  };
 
   return (
     <span
       className={clsx(
-        "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border border-solid select-none",
-        toneClasses,
+        "inline-flex items-center justify-center h-[28px] px-3.5 rounded-full text-xs font-semibold select-none",
+        toneClasses[tone],
         className
       )}
       {...props}
@@ -33,4 +33,3 @@ export function Badge({
     </span>
   );
 }
-

@@ -2,6 +2,7 @@
 
 import React, { use, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Container } from "@/components/layout/container";
@@ -15,8 +16,12 @@ import { BOOKING_STATUS_CONFIG, type BookingStatus } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
 import { getPushStatus, subscribeToPush, type PushStatus } from "@/lib/push";
 import type { Booking } from "@/types/booking";
+import { ArrowLeft, Clock } from "lucide-react";
 
-import { BookingStatusTracker } from "@/components/booking/booking-status-tracker";
+import {
+  BookingStatusTracker,
+  WhatHappensNextCard,
+} from "@/components/booking/booking-status-tracker";
 import { ResponseCountdown } from "@/components/booking/response-countdown";
 import { BackupVehiclesList } from "@/components/booking/backup-vehicles-list";
 import { OwnerContact } from "@/components/booking/owner-contact";
@@ -99,19 +104,16 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
       <div className="py-8 sm:py-12">
         <Container size="default">
           <div className="space-y-6">
-            <Skeleton className="h-6 w-32" />
-            <div className="flex justify-between items-center">
-              <Skeleton className="h-10 w-64" />
-              <Skeleton className="h-8 w-28" />
-            </div>
-            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-6 w-32 rounded-[12px]" />
+            <Skeleton className="h-28 w-full rounded-[24px]" />
+            <Skeleton className="h-32 w-full rounded-[24px]" />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
-                <Skeleton className="h-48 w-full" />
-                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-48 w-full rounded-[24px]" />
+                <Skeleton className="h-48 w-full rounded-[24px]" />
               </div>
               <div className="space-y-6">
-                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-64 w-full rounded-[24px]" />
               </div>
             </div>
           </div>
@@ -171,6 +173,9 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
 
   const activeVehicle = assignedVehicle || vehicle;
+  const primaryPhoto =
+    activeVehicle.images?.find((img) => img.isPrimary)?.url ||
+    activeVehicle.images?.[0]?.url;
 
   return (
     <div className="py-6 sm:py-10">
@@ -179,44 +184,54 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
         <div className="mb-4">
           <Link
             href="/bookings"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-(--brand) hover:underline"
           >
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to My Bookings
           </Link>
         </div>
 
-        {/* Page Header */}
-        <header className="rounded-lg border border-line bg-paper-card p-5 sm:p-6 mb-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
-                  Booking {booking.bookingCode}
-                </span>
-                {vehicle?.destination?.name && (
-                  <>
-                    <span className="text-ink-muted text-xs">•</span>
-                    <span className="text-xs text-ink-muted">
-                      {vehicle.destination.name}
-                    </span>
-                  </>
+        {/* Page Header Card */}
+        <header className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            <div className="flex items-start sm:items-center gap-4 sm:gap-6">
+              <div className="relative h-20 w-28 sm:h-24 sm:w-36 shrink-0 overflow-hidden rounded-[16px] bg-(--surface-dark)">
+                {primaryPhoto ? (
+                  <Image
+                    src={primaryPhoto}
+                    alt={`${activeVehicle.brand} ${activeVehicle.model}`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                    sizes="(max-width: 768px) 112px, 144px"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs text-(--ink-soft)">
+                    No photo
+                  </div>
                 )}
               </div>
-              <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-ink">
-                {activeVehicle.brand} {activeVehicle.model} ({activeVehicle.year})
-              </h1>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
+                    Booking {booking.bookingCode}
+                  </span>
+                  {vehicle?.destination?.name && (
+                    <>
+                      <span className="text-(--ink-soft) text-xs">•</span>
+                      <span className="text-xs font-medium text-(--ink-soft)">
+                        {vehicle.destination.name}
+                      </span>
+                    </>
+                  )}
+                </div>
+                <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-(--ink) tracking-tight">
+                  {activeVehicle.brand} {activeVehicle.model} ({activeVehicle.year})
+                </h1>
+              </div>
             </div>
 
-            <div>
+            <div className="self-start sm:self-center shrink-0">
               <Badge tone={statusMeta.tone}>
                 {statusMeta.label}
               </Badge>
@@ -224,9 +239,14 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
           </div>
         </header>
 
-        {/* Progress Tracker */}
+        {/* Progress Tracker Card */}
         <div className="mb-6">
           <BookingStatusTracker booking={booking} />
+        </div>
+
+        {/* What Happens Next Card */}
+        <div className="mb-6">
+          <WhatHappensNextCard booking={booking} />
         </div>
 
         {/* Banners */}
@@ -236,23 +256,14 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
 
         {/* Date modification request notice */}
         {pendingModRequest && (
-          <div className="mb-6 rounded-lg border border-line bg-paper-light p-4 text-xs">
-            <div className="flex items-start gap-2.5">
-              <svg
-                className="h-5 w-5 shrink-0 text-brand mt-0.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />
-              </svg>
+          <div className="mb-6 rounded-[20px] bg-(--surface) p-5 text-xs text-(--ink)">
+            <div className="flex items-start gap-3">
+              <Clock className="h-5 w-5 shrink-0 text-(--brand) mt-0.5" />
               <div>
-                <p className="font-semibold text-sm text-ink">
+                <p className="font-bold text-sm text-(--ink)">
                   Date Change Request Pending
                 </p>
-                <p className="mt-0.5 text-ink leading-relaxed">
+                <p className="mt-1 text-(--ink-soft) leading-relaxed">
                   You requested new trip dates from {formatDateTime(pendingModRequest.newStartAt)} to {formatDateTime(pendingModRequest.newEndAt)}. Waiting for the owner to review and respond.
                 </p>
               </div>
@@ -261,8 +272,8 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
         )}
 
         {latestDecidedModRequest && !pendingModRequest && (
-          <div className="mb-6 rounded-lg border border-line bg-paper-card p-3.5 text-xs text-ink-muted">
-            <strong className="font-semibold text-ink">
+          <div className="mb-6 rounded-[20px] bg-(--surface) p-4 text-xs text-(--ink-soft)">
+            <strong className="font-bold text-(--ink)">
               Recent Date Request ({latestDecidedModRequest.status}):
             </strong>{" "}
             {latestDecidedModRequest.status === "accepted"
@@ -291,12 +302,12 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
 
             {/* Push notification prompt for requested bookings */}
             {status === "requested" && pushStatus === "off" && (
-              <div className="rounded-lg border border-line bg-paper-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h3 className="font-serif text-sm font-bold text-ink">
+                  <h3 className="text-base font-bold text-(--ink)">
                     Get notified when the owner replies
                   </h3>
-                  <p className="mt-0.5 text-xs text-ink-muted">
+                  <p className="mt-1 text-xs text-(--ink-soft)">
                     We will tell you when the owner accepts, and about changes to your trip.
                   </p>
                 </div>
@@ -305,6 +316,7 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
                   variant="primary"
                   onClick={handleEnablePush}
                   isLoading={isSubscribingPush}
+                  className="shrink-0 self-start sm:self-center"
                 >
                   Turn on notifications
                 </Button>
@@ -361,15 +373,15 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
 
           {/* Sidebar / Action Panel (1 col) */}
           <div className="space-y-6">
-            <div className="rounded-lg border border-line bg-paper-card p-5 sticky top-20">
-              <h3 className="font-serif text-base font-bold text-ink">
+            <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none sticky top-24">
+              <h3 className="text-lg font-bold text-(--ink)">
                 Booking Actions
               </h3>
-              <p className="mt-0.5 text-xs text-ink-muted">
+              <p className="mt-1 text-xs text-(--ink-soft)">
                 Available actions based on your current booking status.
               </p>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-5 space-y-3">
                 {/* Pickup Action (confirmed) */}
                 {status === "confirmed" && (
                   <Button
@@ -420,7 +432,7 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
                   <Button
                     variant="quiet"
                     size="md"
-                    className="w-full text-rose-800 hover:bg-rose-50 border border-transparent hover:border-rose-200"
+                    className="w-full text-red-600 hover:bg-red-50 hover:text-red-700"
                     onClick={() => setIsCancelOpen(true)}
                   >
                     Cancel booking
@@ -428,12 +440,12 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
                 )}
 
                 {/* Report an Issue (Plan 7) */}
-                <div className="pt-2 border-t border-line">
+                <div className="pt-3 border-t border-(--line)">
                   <Link href={`/bookings/${booking._id}/issue`} className="block">
                     <Button
                       variant="quiet"
                       size="sm"
-                      className="w-full text-xs text-ink-muted hover:text-ink"
+                      className="w-full text-xs text-(--ink-soft) hover:text-(--ink)"
                     >
                       Report an issue
                     </Button>
@@ -442,8 +454,8 @@ export default function BookingDetailPage({ params }: BookingPageProps) {
               </div>
 
               {/* Offline payment reminder */}
-              <div className="mt-4 rounded-md border border-line bg-paper-light p-3 text-xs text-ink-muted">
-                <span className="font-semibold text-ink block mb-0.5">
+              <div className="mt-5 rounded-[16px] bg-white p-4 text-xs text-(--ink-soft) shadow-2xs">
+                <span className="font-bold text-(--ink) block mb-1">
                   Payment reminder:
                 </span>
                 Pay directly to the owner at vehicle handover via cash or UPI.

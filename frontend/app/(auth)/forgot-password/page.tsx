@@ -49,29 +49,26 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="rounded-md border border-(--line) bg-(--surface) p-6 sm:p-8">
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--brand)">
-          Account Recovery
-        </span>
-        <h1 className="mt-1 text-2xl font-bold font-display text-(--ink)">
+    <div className="rounded-[24px] bg-white p-6 sm:p-10 shadow-[var(--shadow-panel)]">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-(--ink)">
           Reset your password
         </h1>
-        <p className="mt-1 text-xs text-(--ink-soft)">
-          Enter your registered email address to receive a 6 digit recovery code.
+        <p className="mt-2 text-sm text-(--ink-soft)">
+          Enter your registered email address to receive a 6-digit recovery code.
         </p>
       </div>
 
       {serverError && (
         <div
           role="alert"
-          className="mb-6 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-(--negative)"
+          className="mb-6 rounded-[12px] bg-red-50 p-3.5 text-xs font-medium text-(--negative)"
         >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Field
           label="Registered email address"
           htmlFor="email"
@@ -94,22 +91,22 @@ export default function ForgotPasswordPage() {
             variant="primary"
             className="w-full"
             isLoading={isSubmitting}
+            withArrow
           >
             Send recovery code
           </Button>
         </div>
       </form>
 
-      <div className="mt-6 border-t border-(--line) pt-4 text-center text-xs text-(--ink-soft)">
-        Remembered your password?{" "}
+      <div className="mt-8 border-t border-(--line) pt-5 text-center text-xs text-(--ink-soft)">
+        Remember your password?{" "}
         <Link
           href="/login"
           className="font-semibold text-(--brand) hover:text-(--brand-dark)"
         >
-          Back to sign in
+          Return to sign in
         </Link>
       </div>
     </div>
   );
 }
-

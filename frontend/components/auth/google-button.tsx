@@ -34,6 +34,7 @@ export function GoogleButton({
   const content = (
     <>
       {!hasLogoError && (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src="/images/google-g.svg"
           alt=""
@@ -52,7 +53,7 @@ export function GoogleButton({
       <span
         aria-disabled="true"
         className={clsx(
-          "inline-flex items-center justify-center gap-3 w-full min-h-[40px] px-4 py-2 text-sm font-medium rounded-md border border-(--line) bg-(--surface) text-(--ink-soft) opacity-60 cursor-not-allowed select-none",
+          "inline-flex items-center justify-center gap-3 w-full h-[52px] px-6 text-sm font-medium rounded-[14px] border border-(--line) bg-white text-(--ink-soft) opacity-60 cursor-not-allowed select-none",
           className
         )}
       >
@@ -65,7 +66,7 @@ export function GoogleButton({
     <a
       href={href}
       className={clsx(
-        "inline-flex items-center justify-center gap-3 w-full min-h-[40px] px-4 py-2 text-sm font-medium rounded-md border border-(--line) bg-(--surface) text-(--ink) transition-colors hover:border-(--ink-soft) hover:bg-(--paper) focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-2",
+        "inline-flex items-center justify-center gap-3 w-full h-[52px] px-6 text-sm font-medium rounded-[14px] border border-(--line) bg-white text-(--ink) hover:bg-(--surface) hover:border-(--ink-soft) transition-colors select-none",
         className
       )}
     >

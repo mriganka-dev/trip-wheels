@@ -5,11 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { serverGetDestinationBySlug, serverGetActiveDestinations } from "@/lib/api/destinations";
+import {
+  serverGetDestinationBySlug,
+  serverGetActiveDestinations,
+} from "@/lib/api/destinations";
 import { getComingWeekendDates } from "@/lib/format";
 import { Container } from "@/components/layout/container";
-import { SearchForm } from "@/components/search/search-form";
-import { MapPin, Calendar } from "lucide-react";
+import { Header } from "@/components/layout/header";
+import { SearchPanel } from "@/components/search/search-panel";
+import { ArrowRight, MapPin } from "lucide-react";
 
 interface DestinationPageProps {
   params: Promise<{ slug: string }>;
@@ -32,11 +36,13 @@ export async function generateMetadata({
   }
 }
 
-export default async function DestinationPage({ params }: DestinationPageProps) {
+export default async function DestinationPage({
+  params,
+}: DestinationPageProps) {
   const { slug } = await params;
 
   let destination;
-  let allDestinations;
+  let allDestinations = [];
 
   try {
     [destination, allDestinations] = await Promise.all([
@@ -47,11 +53,6 @@ export default async function DestinationPage({ params }: DestinationPageProps) 
     notFound();
   }
 
-  const weekend = getComingWeekendDates();
-  const weekendSearchHref = `/search?destination=${destination.slug}&from=${encodeURIComponent(
-    weekend.from
-  )}&to=${encodeURIComponent(weekend.to)}`;
-
   // Check if real photo was supplied on disk
   const photoPath = path.join(
     process.cwd(),
@@ -60,107 +61,108 @@ export default async function DestinationPage({ params }: DestinationPageProps) 
     "destinations",
     `${destination.slug}.jpg`
   );
-  const hasRealPhoto = fs.existsSync(photoPath);
+  const hasPhoto = fs.existsSync(photoPath);
+
+  const weekend = getComingWeekendDates();
+  const weekendSearchHref = `/search?destination=${destination.slug}&from=${encodeURIComponent(
+    weekend.from
+  )}&to=${encodeURIComponent(weekend.to)}`;
 
   return (
-    <main className="py-10 bg-(--paper) min-h-screen">
-      <Container>
-        <div className="mb-8">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-(--brand)">
-              <MapPin className="w-4 h-4" />
-              <span>
-                {destination.state}, {destination.country}
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-bold font-display text-(--ink)">
-              Bike and car rental in {destination.name}
-            </h1>
-            <p className="text-sm text-(--ink-soft) max-w-2xl leading-relaxed">
-              Find verified two wheelers and cars from local rental shops and individual owners in {destination.name}. Pay directly when you pick up the vehicle.
-            </p>
+    <main className="w-full pb-20">
+      {/* Destination Hero (shorter variant, about 440 px on desktop) */}
+      <section className="relative w-full pt-4 px-4 sm:px-6 mb-24 md:mb-28">
+        <div className="relative w-full rounded-[32px] overflow-hidden min-h-[400px] md:min-h-[440px] flex flex-col justify-between bg-(--brand)">
+          {/* Photo if available */}
+          {hasPhoto && (
+            <>
+              <Image
+                src={`/images/destinations/${destination.slug}.jpg`}
+                alt={`${destination.name}, ${destination.state}`}
+                fill
+                priority
+                className="object-cover object-center select-none"
+                sizes="100vw"
+              />
+              {/* Flat dark overlay for text contrast */}
+              <div className="absolute inset-0 bg-black/30 pointer-events-none" />
+            </>
+          )}
+
+          {/* Header inside hero container */}
+          <div className="relative z-10 w-full">
+            <Header variant="hero" />
           </div>
+
+          {/* Title and State */}
+          <div className="relative z-10 w-full py-8 md:py-12">
+            <Container>
+              <div className="max-w-[720px]">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                  Bike and car rental in {destination.name}
+                </h1>
+                <p className="mt-2 text-lg sm:text-xl font-medium text-white/90">
+                  {destination.state}
+                </p>
+              </div>
+            </Container>
+          </div>
+
+          {/* Space for SearchPanel to straddle */}
+          <div className="h-16" />
         </div>
 
-        {hasRealPhoto && (
-          <div className="mb-8 overflow-hidden rounded-md border border-(--line) relative h-64 sm:h-80 w-full bg-(--surface)">
-            <Image
-              src={`/images/destinations/${destination.slug}.jpg`}
-              alt={`${destination.name}, ${destination.state}`}
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 1024px"
+        {/* Search panel straddling the bottom edge */}
+        <div className="relative -mt-20 md:-mt-24 z-20">
+          <Container>
+            <SearchPanel
+              mode="hero"
+              initialDestination={destination.slug}
+              destinations={allDestinations}
             />
-          </div>
-        )}
-
-        {/* Preselected search form */}
-        <div className="mb-10">
-          <SearchForm
-            initialDestination={destination.slug}
-            destinations={allDestinations}
-          />
+          </Container>
         </div>
+      </section>
 
-        {/* Quick action for upcoming weekend */}
-        <div className="mb-12 rounded-md border border-(--line) bg-(--surface) p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-md bg-(--brand-tint) text-(--brand-dark) shrink-0">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-display font-semibold text-sm text-(--ink)">
-                Planning for the coming weekend?
-              </h3>
-              <p className="text-xs text-(--ink-soft)">
-                Quickly browse all bikes and cars available from this Saturday morning to Sunday evening.
-              </p>
-            </div>
-          </div>
-          <Link
-            href={weekendSearchHref}
-            className="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-xs bg-(--brand) text-white hover:bg-(--brand-dark) transition-colors shrink-0"
-          >
-            Check weekend availability
-          </Link>
-        </div>
-
-        {/* Landmarks and pickup points */}
-        {destination.landmarks && destination.landmarks.length > 0 && (
-          <div className="rounded-md border border-(--line) bg-(--surface) p-6 mb-12">
-            <h2 className="font-display text-lg font-bold text-(--ink) mb-4">
-              Main pickup landmarks in {destination.name}
+      {/* Destination Highlights & Quick Action */}
+      <section className="py-8">
+        <Container>
+          <div className="max-w-3xl">
+            <h2 className="text-xl sm:text-2xl font-bold text-(--ink) tracking-tight">
+              Popular landmarks and pickup zones
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {destination.landmarks.map((landmark) => (
-                <div
-                  key={landmark._id}
-                  className="rounded-md border border-(--line) bg-(--paper) p-3"
-                >
-                  <span className="text-xs font-semibold text-(--ink) block">
-                    {landmark.name}
+            <p className="mt-2 text-sm text-(--ink-soft) leading-relaxed">
+              Verified local owners and rental shops in {destination.name} provide convenient vehicle handover near key transit hubs and tourist attractions.
+            </p>
+
+            {/* Landmarks as pills */}
+            {destination.landmarks && destination.landmarks.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {destination.landmarks.map((landmark) => (
+                  <span
+                    key={landmark.name}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-(--surface) px-4 py-2 text-xs font-semibold text-(--ink)"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-(--brand) shrink-0" />
+                    <span>{landmark.name}</span>
                   </span>
-                  <span className="text-[11px] text-(--ink-soft) capitalize block mt-1">
-                    {landmark.type.replace(/_/g, " ")}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+
+            {/* Weekend CTA button */}
+            <div className="mt-8">
+              <Link
+                href={weekendSearchHref}
+                className="inline-flex items-center gap-3 h-12 px-6 rounded-full bg-(--brand) text-white font-semibold text-sm hover:bg-(--brand-dark) transition-colors select-none"
+              >
+                <span>See vehicles for this weekend</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
             </div>
           </div>
-        )}
-
-        {/* Travel & document notice */}
-        <div className="rounded-md border border-(--line) bg-(--surface) p-6">
-          <h2 className="font-display text-base font-bold text-(--ink) mb-2">
-            Rental requirements in {destination.name}
-          </h2>
-          <p className="text-xs text-(--ink-soft) leading-relaxed">
-            All rentals require an original valid Indian driving license and a government ID (such as Aadhaar, Voter ID or Passport). You inspect the vehicle and pay the owner directly at pickup. No online payment is collected on this platform.
-          </p>
-        </div>
-      </Container>
+        </Container>
+      </section>
     </main>
   );
 }
-

@@ -1,18 +1,21 @@
+"use client";
+
 import React from "react";
 import type { Booking } from "@/types/booking";
 import { formatTime } from "@/lib/format";
+import { Check, Info } from "lucide-react";
 
 interface StatusTrackerProps {
   booking: Booking;
 }
 
-interface StepItem {
+export interface StepItem {
   id: number;
   label: string;
   state: "completed" | "current" | "upcoming";
 }
 
-function getStepStates(booking: Booking): StepItem[] {
+export function getStepStates(booking: Booking): StepItem[] {
   const { status, vehicleConfirmation } = booking;
   const isVehicleConfirmed = Boolean(vehicleConfirmation?.confirmedAt);
 
@@ -60,9 +63,7 @@ function getStepStates(booking: Booking): StepItem[] {
   }
 
   // Failed / Cancelled statuses
-  // Mark steps reached before cancellation
   if (status === "cancelled_by_customer" || status === "cancelled_by_publisher") {
-    // If cancelled before confirmed
     if (!booking.confirmedAt) {
       steps[0].state = "current";
     } else {
@@ -98,7 +99,7 @@ function getStepStates(booking: Booking): StepItem[] {
   return steps;
 }
 
-function getWhatHappensNext(booking: Booking): string {
+export function getWhatHappensNext(booking: Booking): string {
   const { status, responseDeadlineAt, vehicleConfirmation } = booking;
 
   switch (status) {
@@ -146,18 +147,36 @@ function getWhatHappensNext(booking: Booking): string {
   }
 }
 
+export function WhatHappensNextCard({ booking }: StatusTrackerProps) {
+  const message = getWhatHappensNext(booking);
+  return (
+    <div className="rounded-[20px] bg-(--brand-tint) p-5 sm:p-6 text-(--brand)">
+      <div className="flex items-start gap-3">
+        <Info className="h-5 w-5 shrink-0 text-(--brand) mt-0.5" />
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-(--brand)">
+            What happens next
+          </p>
+          <p className="mt-1 text-sm font-medium text-(--ink) leading-relaxed">
+            {message}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function BookingStatusTracker({ booking }: StatusTrackerProps) {
   const steps = getStepStates(booking);
-  const whatHappensNext = getWhatHappensNext(booking);
 
   return (
-    <div className="rounded-lg border border-line bg-paper-card p-5">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+    <div className="rounded-[24px] bg-(--surface) p-6 sm:p-8 border-0 shadow-none">
+      <h2 className="text-xs font-bold uppercase tracking-wider text-(--ink-soft)">
         Trip Progress
       </h2>
 
       {/* Progress steps */}
-      <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5" role="list">
+      <ol className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-5 sm:gap-2" role="list">
         {steps.map((step) => {
           const isCompleted = step.state === "completed";
           const isCurrent = step.state === "current";
@@ -165,81 +184,47 @@ export function BookingStatusTracker({ booking }: StatusTrackerProps) {
           return (
             <li
               key={step.id}
-              className={`flex flex-col gap-1.5 border-l-2 pl-3 sm:border-l-0 sm:border-t-2 sm:pl-0 sm:pt-3 ${
+              className={`relative flex sm:flex-col gap-3 sm:gap-2 pl-4 sm:pl-0 border-l-2 sm:border-l-0 sm:border-t-2 pt-0 sm:pt-3 transition-colors ${
                 isCompleted
-                  ? "border-brand text-ink"
+                  ? "border-(--brand) text-(--ink)"
                   : isCurrent
-                  ? "border-brand text-brand font-medium"
-                  : "border-line text-ink-muted"
+                  ? "border-(--brand) text-(--brand)"
+                  : "border-(--line) text-(--ink-soft)"
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs">
+              <div className="flex items-center gap-2">
                 {isCompleted ? (
-                  <svg
-                    className="h-4 w-4 shrink-0 text-brand"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-(--brand) text-white">
+                    <Check className="h-3.5 w-3.5 stroke-[3]" />
+                  </span>
+                ) : isCurrent ? (
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-(--brand) text-white font-bold text-xs ring-4 ring-(--brand-tint)">
+                    {step.id}
+                  </span>
                 ) : (
-                  <span
-                    className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
-                      isCurrent
-                        ? "bg-brand text-white"
-                        : "bg-paper-light border border-line text-ink-muted"
-                    }`}
-                  >
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-(--ink-soft) border border-(--line) font-medium text-xs">
                     {step.id}
                   </span>
                 )}
-                <span className="font-semibold text-[11px] uppercase tracking-wide">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-(--ink-soft) sm:hidden">
                   Step {step.id}
                 </span>
               </div>
-              <span className="text-xs leading-snug">
+              <span
+                className={`text-xs font-semibold leading-snug ${
+                  isCurrent
+                    ? "text-(--brand)"
+                    : isCompleted
+                    ? "text-(--ink)"
+                    : "text-(--ink-soft)"
+                }`}
+              >
                 {step.label}
               </span>
             </li>
           );
         })}
       </ol>
-
-      {/* What happens next banner */}
-      <div className="mt-5 rounded-md bg-paper-light border border-line p-3.5">
-        <div className="flex items-start gap-2.5">
-          <svg
-            className="h-5 w-5 shrink-0 text-brand mt-0.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              What happens next
-            </p>
-            <p className="mt-0.5 text-sm text-ink leading-relaxed">
-              {whatHappensNext}
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
-
