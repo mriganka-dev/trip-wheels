@@ -40,10 +40,10 @@ const UserProfile = () => {
     email: 'mathew.anderson@gmail.com',
     phone: '(347) 528-1947',
     position: 'Team Leader',
-    facebook: 'https://www.facebook.com/wrappixel',
-    twitter: 'https://x.com/shadcndashboard',
-    github: 'https://github.com/shadcndashboard',
-    dribbble: 'https://dribbble.com/wrappixel',
+    facebook: '#',
+    twitter: 'https://x.com/Trip Wheels Partner',
+    github: 'https://github.com/Trip Wheels Partner',
+    dribbble: '#',
   })
 
   const [address, setAddress] = useState({
@@ -77,16 +77,16 @@ const UserProfile = () => {
 
   const socialLinks = [
     {
-      href: 'https://www.facebook.com/wrappixel',
+      href: '#',
       icon: 'streamline-logos:facebook-logo-2-solid',
     },
     {
-      href: 'https://x.com/shadcndashboard',
+      href: 'https://x.com/Trip Wheels Partner',
       icon: 'streamline-logos:x-twitter-logo-solid',
     },
-    { href: 'https://github.com/shadcndashboard', icon: 'ion:logo-github' },
+    { href: 'https://github.com/Trip Wheels Partner', icon: 'ion:logo-github' },
     {
-      href: 'https://dribbble.com/wrappixel',
+      href: '#',
       icon: 'streamline-flex:dribble-logo-remix',
     },
   ]
@@ -99,13 +99,7 @@ const UserProfile = () => {
         <Card className='p-6 overflow-hidden'>
           <div className='flex flex-col sm:flex-row items-center gap-6 rounded-xl relative w-full break-words'>
             <div>
-              <img
-                src={avatar.src}
-                alt='image'
-                width={80}
-                height={80}
-                className='rounded-full'
-              />
+              <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center text-lg font-semibold text-foreground">{`${personal.firstName?.[0] ?? ""}${personal.lastName?.[0] ?? ""}` || "TW"}</div>
             </div>
             <div className='flex flex-wrap gap-4 justify-center sm:justify-between items-center w-full'>
               <div className='flex flex-col sm:text-left text-center gap-1.5'>

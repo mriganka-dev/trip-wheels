@@ -29,6 +29,7 @@ export interface ChildItem {
   isActive?: boolean;
   external?: boolean;
   isPro?: boolean;
+  requiresApproval?: boolean;
 }
 
 export interface MenuItem {
@@ -64,18 +65,21 @@ const SidebarContent: MenuItem[] = [
         name: "Bookings",
         icon: ClipboardList,
         url: "/bookings",
+        requiresApproval: true,
       },
       {
         id: "schedule",
         name: "Schedule",
         icon: CalendarDays,
         url: "/schedule",
+        requiresApproval: true,
       },
       {
         id: "vehicles",
         name: "Vehicles",
         icon: Car,
         url: "/vehicles",
+        requiresApproval: true,
       },
     ],
   },

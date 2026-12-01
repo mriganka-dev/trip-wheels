@@ -1,111 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import * as NotificationData from "./data";
-import SimpleBar from "simplebar-react";
-import "simplebar-react/dist/simplebar.min.css";
-import { Bell } from 'lucide-react';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from "src/components/ui/dropdown-menu";
+import Link from "next/link";
+import { Bell } from "lucide-react";
 import { Badge } from "src/components/ui/badge";
 import { Button } from "src/components/ui/button";
-import { cn } from "src/lib/utils";
-import Link from "next/link";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "src/components/ui/popover";
+import { useAuth } from "@/hooks/use-auth";
+import { useNavCounts } from "@/hooks/use-nav-counts";
 
-const Notifications = ({ className }: { className?: string }) => {
-    const [notifications, setNotifications] = useState(NotificationData.Notification);
+export default function Notifications({ className }: { className?: string }) {
+  const { isAuthenticated } = useAuth();
+  const counts = useNavCounts(isAuthenticated);
+  const unread = counts.notifications;
 
-    const unreadCount = notifications.filter(item => !item.isRead).length;
+  return (
+    <div className={`relative group/menu ${className ?? ""}`}>
+      <Popover>
+        <PopoverTrigger
+          aria-label="Notifications"
+          className="hover:text-primary relative hover:bg-primary/5 rounded-full h-10 w-10 flex items-center justify-center cursor-pointer"
+        >
+          <Bell size={20} />
+          {unread > 0 && (
+            <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px] justify-center rounded-full">
+              {unread > 99 ? "99+" : unread}
+            </Badge>
+          )}
+        </PopoverTrigger>
 
-    const handleMarkAsRead = (index: number) => {
-        const updatedNotifications = [...notifications];
-        updatedNotifications[index] = { ...updatedNotifications[index], isRead: true };
-        setNotifications(updatedNotifications);
-    };
-
-    return (
-        <div className={cn("", className)}>
-            <DropdownMenu>
-                <DropdownMenuTrigger>
-                    <div className="relative cursor-pointer">
-                        {unreadCount > 0 && (
-                            <>
-                                <span className="h-2.5 w-2.5 bg-destructive rounded-full absolute top-1 end-2 text-xs text-center text-white z-1 animate-ping" />
-                                <span className="h-2.5 w-2.5 bg-destructive rounded-full absolute top-1 end-2 text-xs text-center text-white z-1" />
-                            </>
-                        )}
-                        <div className="flex justify-center items-center hover:bg-primary/5 w-10 h-10 rounded-full">
-                            <Bell
-                                className="size-5"
-                            />
-                        </div>
-                    </div>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                    align="end"
-                    className="w-screen sm:w-[360px] py-6 px-0"
-                >
-                    <div className="flex items-center px-6 justify-between">
-                        <h3 className="text-lg font-semibold">Notifications</h3>
-                        {unreadCount > 0 && (
-                            <Badge className="px-3 bg-primary dark:bg-primary hover:bg-primary">{unreadCount} new</Badge>
-                        )}
-                    </div>
-
-                    {/* List */}
-                    <SimpleBar className="max-h-80 mt-3">
-                        <div className="flex flex-col">
-                            {notifications.map((item, index) => (
-                                <div
-                                    key={index}
-                                    onClick={() => handleMarkAsRead(index)}
-                                    className="px-6 py-3 flex justify-between items-center hover:bg-primary/5 cursor-pointer"
-                                >
-                                    <div className="flex items-center w-full">
-                                        <div
-                                            className={cn(
-                                                "h-11 w-11 shrink-0 rounded-full flex justify-center items-center",
-                                                item.bgcolor
-                                            )}
-                                        >
-
-                                            <item.icon height={20}
-                                                className={item.color} />
-                                        </div>
-
-                                        <div className="ps-4 flex justify-between w-full">
-                                            <div className="w-3/4 text-start">
-                                                <h5 className={cn("mb-1 text-sm font-normal", !item.isRead && "font-semibold")}>
-                                                    {item.title}
-                                                </h5>
-                                                <div className="text-xs text-muted-foreground line-clamp-1">
-                                                    {item.subtitle}
-                                                </div>
-                                            </div>
-
-                                            <div className="text-xs self-start pt-1.5 dark:text-muted-foreground">
-                                                {item.time}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </SimpleBar>
-
-                    {/* Footer Button */}
-                    <div className="pt-5 px-6">
-                        <Button className="w-full" render={<Link href="#" />}>
-                            See All Notifications
-                        </Button>
-                    </div>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-    );
-};
-
-export default Notifications;
+        <PopoverContent align="end" className="w-72 p-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
+            <h3 className="text-sm font-semibold">Notifications</h3>
+            {unread > 0 && (
+              <Badge variant="secondary" className="text-xs">
+                {unread} unread
+              </Badge>
+            )}
+          </div>
+          <p className="py-4 text-sm text-muted-foreground">
+            {unread > 0
+              ? `You have ${unread} unread notification${unread === 1 ? "" : "s"}.`
+              : "No unread notifications."}
+          </p>
+          <Button className="w-full" render={<Link href="/notifications" />}>
+            View all notifications
+          </Button>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}

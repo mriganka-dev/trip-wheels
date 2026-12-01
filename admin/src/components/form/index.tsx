@@ -273,7 +273,7 @@ const Page = () => {
                 />
                 <Input
                   type='email'
-                  placeholder='name@example.com'
+                  placeholder='partner@domain'
                   className='pl-10!'
                 />
               </div>
@@ -297,7 +297,7 @@ const Page = () => {
                 />
                 <Input
                   type='text'
-                  placeholder='www.example.com'
+                  placeholder='your-website'
                   className='pl-10!'
                 />
               </div>

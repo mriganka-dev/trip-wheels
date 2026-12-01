@@ -18,7 +18,7 @@ export type EmployeeRow = {
 }
 
 const EmployeeData: EmployeeRow[] = [
-  { avatar: user3.src, name: 'Sunil Joshi',   department: 'Design',      position: 'Manager',  status: 'Active',   statuscolor: 'chart-2',      salary: '$3,900' },
+  { avatar: user3.src, name: 'Partner Member',   department: 'Design',      position: 'Manager',  status: 'Active',   statuscolor: 'chart-2',      salary: '$3,900' },
   { avatar: user5.src, name: 'John Deo',      department: 'Engineering', position: 'Senior',   status: 'Active',   statuscolor: 'chart-1',      salary: '$5,200' },
   { avatar: user8.src, name: 'Nirav Joshi',   department: 'Engineering', position: 'Manager',  status: 'Inactive', statuscolor: 'destructive',  salary: '$6,800' },
   { avatar: user1.src, name: 'Yuvraj Sheth',  department: 'Management',  position: 'Lead',     status: 'Active',   statuscolor: 'chart-3',      salary: '$7,400' },
@@ -36,7 +36,7 @@ const PerformersData = [
     {
         key: "performerData1",
         profileImg: user3.src,
-        username: "Sunil Joshi",
+        username: "Partner Member",
         designation: "Web Designer",
         project: "Elite Admin",
         priority: "Low",
@@ -60,7 +60,7 @@ const PerformersData = [
         profileImg: user8.src,
         username: "Nirav Joshi",
         designation: "Web Manager",
-        project: "Material Pro",
+        project: "Fleet Item",
         priority: "High",
         color: "chart-1",
         bgcolor: "bg-chart-1/10! text-chart-1!",
@@ -71,7 +71,7 @@ const PerformersData = [
         profileImg: user1.src,
         username: "Yuvraj Sheth",
         designation: "Project Manager",
-        project: "Xtreme Admin",
+        project: "Fleet Item",
         priority: "Low",
         color: "chart-2",
         bgcolor: "bg-chart-2/10! text-chart-2!",

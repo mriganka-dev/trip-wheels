@@ -1,249 +1,216 @@
 "use client";
 
-;
-
-import { BriefcaseBusiness, ArrowDownUp, Ellipsis } from "lucide-react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { ClipboardList, ArrowDownUp, ArrowUpRight } from "lucide-react";
+import SimpleBar from "simplebar-react";
 import { CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { DashboardCard } from "../../shared/dashboard-card";
-import { Table,TableBody,TableCell,TableHead,TableHeader,TableRow } from "@/components/ui/table";
-import SimpleBar from "simplebar-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import avatar1 from "@/assets/images/profile/user-1.png"
-import avatar2 from "@/assets/images/profile/user-2.png"
-import avatar3 from "@/assets/images/profile/user-3.png"
-import avatar4 from "@/assets/images/profile/user-4.png"
-import avatar9 from "@/assets/images/profile/user-9.png"
-import avatar7 from "@/assets/images/profile/user-7.png"
-import avatar6 from "@/assets/images/profile/user-6.png"
+import { Skeleton } from "@/components/ui/skeleton";
+import { getReceivedBookings } from "@/lib/api/bookings";
+import { queryKeys } from "@/lib/query-keys";
+import { getBookingStatusMeta, type StatusTone } from "@/lib/constants";
+import { formatDateTime } from "@/lib/format";
+import { useAuth } from "@/hooks/use-auth";
 
-type StatusKey = "Processing" | "Delayed" | "Delivered" | "Cancelled";
-
-const statusConfig: Record<StatusKey, { bg: string; text: string }> = {
-  Processing: { bg: "bg-[#f54900]/10", text: "text-[#f54900]" },
-  Delayed: { bg: "bg-[#ec003f]/10", text: "text-[#ec003f]" },
-  Delivered: { bg: "bg-[#009689]/10", text: "text-[#009689]" },
-  Cancelled: { bg: "bg-[#ec003f]/10", text: "text-[#ec003f]" },
+const toneClasses: Record<StatusTone, string> = {
+  brand: "bg-primary/10 text-primary",
+  warning: "bg-warning/15 text-warning-foreground",
+  negative: "bg-destructive/10 text-destructive",
+  neutral: "bg-muted text-muted-foreground",
 };
 
-const orders: {
-  id: string;
-  project: string;
-  avatar: string;
-  name: string;
-  role: string;
-  status: StatusKey;
-  price: string;
-  deadline: string;
-}[] = [
-    {
-      id: "SD-2026-001",
-      project: "Modernize",
-      avatar: avatar2.src,
-      name: "Emily Carter",
-      role: "Project Manager",
-      status: "Processing",
-      price: "$2,499.00",
-      deadline: "Jun 14, 2026",
-    },
-    {
-      id: "SD-2026-002",
-      project: "Spike Admin",
-      avatar: avatar3.src,
-      name: "Jason Miller",
-      role: "Web Developer",
-      status: "Delayed",
-      price: "$1,348.00",
-      deadline: "May 10, 2026",
-    },
-    {
-      id: "SD-2026-003",
-      project: "Material Pro",
-      avatar: avatar7.src,
-      name: "Ryan Scott",
-      role: "UI/UX Designer",
-      status: "Delivered",
-      price: "$1,198.00",
-      deadline: "Jul 2, 2026",
-    },
-    {
-      id: "SD-2026-004",
-      project: "Xtreme Admin",
-      avatar: avatar6.src,
-      name: "Olivia Williams",
-      role: "Frontend Developer",
-      status: "Delivered",
-      price: "$799.00",
-      deadline: "May 30, 2026",
-    },
-    {
-      id: "SD-2026-005",
-      project: "Nova Suite",
-      avatar: avatar4.src,
-      name: "Lisa Park",
-      role: "Frontend Developer",
-      status: "Cancelled",
-      price: "$599.00",
-      deadline: "Jul 15, 2026",
-    },
-    {
-      id: "SD-2026-006",
-      project: "Pulse CRM",
-      avatar: avatar9.src,
-      name: "David Kim",
-      role: "Backend Developer",
-      status: "Processing",
-      price: "$5,498.00",
-      deadline: "Jun 5, 2026",
-    },
-    {
-      id: "SD-2026-007",
-      project: "Vertex UI",
-      avatar: avatar1.src,
-      name: "Anna Martinez",
-      role: "UI/UX Designer",
-      status: "Delivered",
-      price: "$1,199.00",
-      deadline: "Jun 18, 2026",
-    },
-  ];
+function getInitials(name?: string | null): string {
+  if (!name) return "C";
+  const parts = name.trim().split(/\s+/);
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export default function ProjectsOrders() {
+  const { isAuthenticated } = useAuth();
+
+  const bookingsQuery = useQuery({
+    queryKey: queryKeys.bookings.received({ limit: 10 }),
+    queryFn: () => getReceivedBookings({ limit: 10 }),
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  const bookings = bookingsQuery.data?.items ?? [];
+
   return (
     <DashboardCard className="flex flex-col gap-0!">
-      {/* Header */}
-      <CardHeader className="border-b border-border">
+      <CardHeader className="border-b border-border flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
-          <BriefcaseBusiness size={16} className="text-foreground" />
-          <span>
-            Projects & Orders
-          </span>
+          <ClipboardList size={16} className="text-foreground" />
+          <span>Recent bookings</span>
         </CardTitle>
+        <Button
+          variant="ghost"
+          size="sm"
+          render={<Link href="/bookings" />}
+          className="text-xs text-muted-foreground hover:text-primary"
+        >
+          View all
+        </Button>
       </CardHeader>
 
-      {/* Table */}
       <CardContent className="px-0!">
-        <SimpleBar>
-          <div className="overflow-x-auto">
-            <div className="min-w-[820px]">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent border-border">
-                    <TableHead className="pl-4! px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[160px]">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        Project
-                        <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        Item
-                        <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[130px]">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        Status
-                        <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[120px]">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        Price
-                        <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[130px]">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        Deadline
-                        <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="pr-4! px-2 py-3 h-auto w-[48px]" />
-                  </TableRow>
-                </TableHeader>
+        {bookingsQuery.isLoading ? (
+          <div className="p-4 flex flex-col gap-3">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <Skeleton key={idx} className="h-12 w-full" />
+            ))}
+          </div>
+        ) : bookingsQuery.isError ? (
+          <div className="p-6 text-sm text-muted-foreground text-center">
+            Could not load recent bookings.
+          </div>
+        ) : bookings.length === 0 ? (
+          <div className="p-6 text-sm text-muted-foreground text-center">
+            No bookings yet.
+          </div>
+        ) : (
+          <SimpleBar>
+            <div className="overflow-x-auto">
+              <div className="min-w-[820px]">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent border-border">
+                      <TableHead className="pl-4! px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          Booking
+                          <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
+                        </div>
+                      </TableHead>
+                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          Customer
+                          <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
+                        </div>
+                      </TableHead>
+                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[160px]">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          Status
+                          <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
+                        </div>
+                      </TableHead>
+                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          Pickup
+                          <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
+                        </div>
+                      </TableHead>
+                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          Reply by
+                          <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
+                        </div>
+                      </TableHead>
+                      <TableHead className="pr-4! px-2 py-3 h-auto w-[48px]" />
+                    </TableRow>
+                  </TableHeader>
 
-                <TableBody>
-                  {orders.map((order) => {
-                    const { bg, text } = statusConfig[order.status];
-                    return (
-                      <TableRow
-                        key={order.id}
-                        className="border-border hover:bg-muted/30"
-                      >
-                        {/* Project */}
-                        <TableCell className="pl-4! px-4 py-3 w-[160px]">
-                          <div className="flex flex-col leading-5">
-                            <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                              {order.id}
-                            </span>
-                            <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
-                              {order.project}
-                            </span>
-                          </div>
-                        </TableCell>
+                  <TableBody>
+                    {bookings.map((booking) => {
+                      const statusMeta = getBookingStatusMeta(booking.status);
+                      const vehicleName = booking.vehicle
+                        ? `${booking.vehicle.brand} ${booking.vehicle.model}`
+                        : "Vehicle";
+                      const customerName = booking.customer?.fullName || "Customer";
+                      const replyDeadline = booking.responseDeadlineAt
+                        ? formatDateTime(booking.responseDeadlineAt)
+                        : "-";
 
-                        {/* Item */}
-                        <TableCell className="px-4 py-3">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={order.avatar}
-                              alt={order.name}
-                              width={30}
-                              height={30}
-                              className="rounded-full object-cover shrink-0"
-                            />
+                      return (
+                        <TableRow
+                          key={booking._id}
+                          className="border-border hover:bg-muted/30"
+                        >
+                          <TableCell className="pl-4! px-4 py-3 w-[180px]">
                             <div className="flex flex-col leading-5">
                               <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                                {order.name}
+                                {booking.bookingCode}
                               </span>
                               <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
-                                {order.role}
+                                {vehicleName}
                               </span>
                             </div>
-                          </div>
-                        </TableCell>
+                          </TableCell>
 
-                        {/* Status */}
-                        <TableCell className="px-4 py-3 w-[130px]">
-                          <span
-                            className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-normal whitespace-nowrap ${bg} ${text}`}
-                          >
-                            {order.status}
-                          </span>
-                        </TableCell>
+                          <TableCell className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="h-8 w-8 shrink-0">
+                                <AvatarFallback>
+                                  {getInitials(customerName)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col leading-5">
+                                <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                                  {customerName}
+                                </span>
+                                <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
+                                  {booking.pickup?.mode === "fixed"
+                                    ? "Fixed pickup"
+                                    : "Agreed pickup"}
+                                </span>
+                              </div>
+                            </div>
+                          </TableCell>
 
-                        {/* Price */}
-                        <TableCell className="px-4 py-3 w-[120px]">
-                          <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
-                            {order.price}
-                          </span>
-                        </TableCell>
+                          <TableCell className="px-4 py-3 w-[160px]">
+                            <span
+                              className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-normal whitespace-nowrap ${toneClasses[statusMeta.tone]}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                          </TableCell>
 
-                        {/* Deadline */}
-                        <TableCell className="px-4 py-3 w-[130px]">
-                          <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
-                            {order.deadline}
-                          </span>
-                        </TableCell>
+                          <TableCell className="px-4 py-3 w-[180px]">
+                            <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
+                              {formatDateTime(booking.startAt)}
+                            </span>
+                          </TableCell>
 
-                        {/* Actions */}
-                        <TableCell className="pr-4! px-2 py-3 w-[48px]">
-                          <Button
-                            variant="ghost"
-                            className="p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                            aria-label="More options"
-                          >
-                            <Ellipsis size={16} className="text-foreground" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                          <TableCell className="px-4 py-3 w-[180px]">
+                            <span className="text-sm font-normal text-muted-foreground whitespace-nowrap">
+                              {replyDeadline}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="pr-4! px-2 py-3 w-[48px]">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              render={<Link href={`/bookings/${booking._id}`} />}
+                              className="p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                              aria-label="Open booking"
+                            >
+                              <ArrowUpRight size={16} className="text-foreground" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
             </div>
-          </div>
-        </SimpleBar>
+          </SimpleBar>
+        )}
       </CardContent>
     </DashboardCard>
   );

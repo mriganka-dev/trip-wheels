@@ -1,40 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/context/shadcntheme/ThemeContext";
-import Spinner from "@/views/spinner/Spinner";
-
-let mswStartPromise: Promise<unknown> | null = null;
-
-function ensureMswStarted() {
-  if (!mswStartPromise) {
-    mswStartPromise = import("@/api/mocks/browser").then(({ worker }) =>
-      worker.start({
-        onUnhandledRequest: "bypass",
-      })
-    );
-  }
-  return mswStartPromise;
-}
+import { Toaster } from "@/components/ui/sonner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [mswReady, setMswReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    ensureMswStarted().then(() => {
-      if (active) {
-        setMswReady(true);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      })
+  );
 
   return (
-    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-      {mswReady ? children : <Spinner />}
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider defaultTheme="system" storageKey="trip-wheels-partner-theme">
+        {children}
+        <Toaster />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

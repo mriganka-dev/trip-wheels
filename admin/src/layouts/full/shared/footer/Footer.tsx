@@ -1,44 +1,25 @@
 "use client";
 
 import Link from "next/link";
-
-
-type SearchType = {
-    title: string;
-    href: string;
-};
-
-const searchSugg: SearchType[] = [
-    { title: "Support", href: "https://shadcndashboard.dev/support" },
-    { title: "License", href: "https://shadcndashboard.dev/license" },
-];
+import { APP_NAME, DASHBOARD_NAME } from "@/lib/constants";
 
 export default function Footer() {
-    return (
-        <div className="flex md:flex-row flex-col items-center justify-between gap-3 text-center">
-            <p className="text-sm text-muted-foreground">
-                © 2026 by{" "}
-                <Link
-                    href="https://www.wrappixel.com/" target="_blank"
-                    className="hover:text-primary text-muted-foreground"
-                >
-                    shadcndashboard
-                </Link>
-                , creating a better web for you.
-            </p>
+  return (
+    <div className="flex md:flex-row flex-col items-center justify-between gap-3 text-center">
+      <p className="text-sm text-muted-foreground">
+        {APP_NAME} {DASHBOARD_NAME}
+      </p>
 
-            <div className="flex gap-4">
-                {searchSugg.map((item, index) => (
-                    <Link
-                        key={index}
-                        target="_blank"
-                        href={item.href}
-                        className="text-sm hover:text-primary text-muted-foreground"
-                    >
-                        {item.title}
-                    </Link>
-                ))}
-            </div>
-        </div>
-    );
+      <div className="flex gap-4">
+        <Link
+          href="https://shadcndashboard.dev/"
+          target="_blank"
+          rel="noreferrer"
+          className="text-sm hover:text-primary text-muted-foreground"
+        >
+          Shadcn Dashboard
+        </Link>
+      </div>
+    </div>
+  );
 }

@@ -6,8 +6,8 @@ import StyleAwareWrapper from "src/components/shared/StyleAwareWrapper";
 import StyleDivider from "src/components/shared/StyleDivider";
 
 const BCrumb = [
-  { to: "/", title: "Home" },
-  { title: "Tickets" },
+  { to: "/", title: "Partner" },
+  { title: "Issues" },
 ];
 
 const Tickets = () => {
@@ -16,7 +16,7 @@ const Tickets = () => {
       lyraClassName="flex flex-col p-px gap-px bg-border"
       defaultClassName="flex flex-col gap-4"
     >
-      <BreadcrumbComp title="Tickets App" items={BCrumb} />
+      <BreadcrumbComp title="Issues" items={BCrumb} />
       <StyleDivider />
       <TicketsApp />
     </StyleAwareWrapper>

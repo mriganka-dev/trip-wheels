@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Mail, X } from "lucide-react";
 import {
   Sheet,
   SheetTrigger,
@@ -9,65 +11,68 @@ import {
 } from "src/components/ui/sheet";
 import { Avatar, AvatarImage, AvatarFallback } from "src/components/ui/avatar";
 import { Button } from "src/components/ui/button";
-import { Icon } from "@iconify/react";
-
 import { cn } from "src/lib/utils";
-import { Mailbox } from 'lucide-react';
-
 import { profileDD } from "./data";
-import Link from "next/link";
-import avatar from '@/assets/images/profile/avtar.webp';
-export default function ProfileSheet() {
+import { useAuth } from "@/hooks/use-auth";
 
+function getInitials(name?: string | null): string {
+  if (!name) return "TW";
+  const parts = name.trim().split(/\s+/);
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export default function ProfileSheet() {
+  const { user, logout, isLoggingOut } = useAuth();
+  const displayName = user?.fullName || "Partner";
+  const initials = getInitials(user?.fullName);
 
   return (
     <Sheet>
-      {/* Trigger Button */}
-      <SheetTrigger className="cursor-pointer hover:bg-primary/5 flex items-center justify-center rounded-full h-10 w-10">
+      <SheetTrigger
+        aria-label="Open profile menu"
+        className="cursor-pointer hover:bg-primary/5 flex items-center justify-center rounded-full h-10 w-10"
+      >
         <Avatar className="h-8 w-8">
-          <AvatarImage src={avatar.src} alt="profile" />
-          <AvatarFallback>CM</AvatarFallback>
+          {user?.avatar?.url && <AvatarImage src={user.avatar.url} alt={displayName} />}
+          <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </SheetTrigger>
 
-      {/* Drawer Panel */}
       <SheetContent
         showCloseButton={false}
         side="right"
         className="border-s-0 w-full sm:max-w-80 max-w-60"
       >
-        <SheetClose className="absolute top-5 end-5 p-2 hover:bg-primary/5 hover:text-primary rounded-full">
-          <Icon icon="tabler:x" width={20} height={20} />
+        <SheetClose
+          aria-label="Close"
+          className="absolute top-5 end-5 p-2 hover:bg-primary/5 hover:text-primary rounded-full"
+        >
+          <X className="h-5 w-5" />
         </SheetClose>
-        {/* Top Profile Section */}
+
         <div className="p-6 py-6">
           <div className="flex flex-col gap-4 justify-center items-center pt-10">
             <Avatar className="h-16 w-16">
-              <AvatarImage
-                src={avatar.src}
-                alt="Profile"
-                width={30}
-                height={30}
-              />
-              <AvatarFallback>CM</AvatarFallback>
+              {user?.avatar?.url && <AvatarImage src={user.avatar.url} alt={displayName} />}
+              <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
 
             <div className="text-center">
-              <h6 className="text-lg font-semibold">Cameron</h6>
-              <div className="flex items-center gap-2 justify-center">
-                <Mailbox
-                  size={18} className="text-muted-foreground"
-                />
-                <span className="text-sm font-normal text-muted-foreground">
-                  info@shadcndashboard.com
-                </span>
-              </div>
+              <h6 className="text-lg font-semibold">{displayName}</h6>
+              {user?.email && (
+                <div className="flex items-center gap-2 justify-center text-muted-foreground">
+                  <Mail size={16} />
+                  <p className="text-sm">{user.email}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Menu List */}
-        <div className="border-t  border-border">
+        <div className="border-t border-border">
           <ul className="flex flex-col gap-2 p-6">
             {profileDD.map((item) => (
               <li key={item.title} className="group">
@@ -77,37 +82,25 @@ export default function ProfileSheet() {
                     "flex gap-3 py-2 px-3 rounded-md group-hover:bg-primary/5 text-muted-foreground"
                   )}
                 >
-                  <item.avatar
-                    width={20}
-                    height={20}
-                    className="group-hover:text-primary"
-                  />
-
+                  <item.avatar width={20} height={20} className="group-hover:text-primary" />
                   <div className="flex gap-3 items-center">
-                    <h6 className="text-sm group-hover:text-primary">
-                      {item.title}
-                    </h6>
-
-                    {item.badge && (
-                      <span className="h-5 w-6 text-sm flex justify-center items-center text-primary rounded-sm bg-primary/5">
-                        4
-                      </span>
-                    )}
+                    <h6 className="text-sm group-hover:text-primary">{item.title}</h6>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        {/* Footer */}
+
         <SheetFooter className="px-6 pb-6">
           <div className="border-t border-border w-full pt-4">
             <Button
               variant="secondary"
-              render={<Link href="/auth/auth2/login" />}
+              disabled={isLoggingOut}
+              onClick={() => logout().catch(() => {})}
               className="w-full text-primary"
             >
-              Sign Out
+              Sign out
             </Button>
           </div>
         </SheetFooter>
