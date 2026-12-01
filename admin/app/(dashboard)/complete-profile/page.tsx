@@ -1,225 +1,100 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { completeProfile } from "@/lib/api/auth";
-import { ApiError, isApiError } from "@/lib/api/client";
-import { DASHBOARD_NAME } from "@/lib/constants";
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { completeProfile } from "@/lib/api/auth";
+import { useAuth } from "@/hooks/use-auth";
 
-const completeProfileSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Full name must be at least 2 characters")
-    .max(100, "Full name must not exceed 100 characters"),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-});
-
-type CompleteProfileFormData = z.infer<typeof completeProfileSchema>;
-
-function CompleteProfileForm() {
+export default function CompleteProfilePage() {
   const router = useRouter();
-  const { user, profile, profileComplete, isLoading, refetchUser } = useAuth();
-  const [rootError, setRootError] = useState<string | null>(null);
+  const { user, refresh } = useAuth();
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(user?.name ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
-    document.title = `Complete your profile | ${DASHBOARD_NAME}`;
-  }, []);
-
-  const ownerType =
-    profile?.publisherType ||
-    (user?.role === "agent" || user?.role === "individual"
-      ? user.role
-      : "agent");
-
-  const ownerTypeLabel = ownerType === "agent" ? "Agent" : "Individual";
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<CompleteProfileFormData>({
-    resolver: zodResolver(completeProfileSchema),
-    defaultValues: {
-      fullName: user?.fullName || "",
-      phone: "",
-    },
-  });
-
-  useEffect(() => {
-    if (!isLoading && profileComplete) {
-      router.push("/verification");
+    if (user?.name && !name) {
+      setName(user.name);
     }
-  }, [isLoading, profileComplete, router]);
+  }, [user?.name, name]);
 
-  useEffect(() => {
-    if (user?.fullName) {
-      reset({
-        fullName: user.fullName,
-        phone: "",
-      });
-    }
-  }, [user?.fullName, reset]);
+  const ownerTypeLabel =
+    user?.role === "agent" ? "Agent" : "Individual";
 
-  const onSubmit = async (data: CompleteProfileFormData) => {
-    setRootError(null);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsBusy(true);
     try {
-      const cleanPhone = data.phone.replace(/\D/g, "");
-      const formattedPhone = `91${cleanPhone}`;
-
-      await completeProfile({
-        fullName: data.fullName,
-        phone: formattedPhone,
-      });
-
-      if (refetchUser) {
-        await refetchUser();
-      }
-      router.push("/verification");
+      await completeProfile({ phone: phone.trim(), name: name.trim() });
+      await refresh();
+      router.replace("/verification");
     } catch (err: unknown) {
-      console.error("Complete profile error:", err);
-      const apiErr = isApiError(err) ? err : null;
-      const genericErr = err instanceof Error ? err : null;
-      const message =
-        apiErr?.message ||
-        genericErr?.message ||
-        (typeof err === "object" && err && "message" in err
-          ? String((err as { message: unknown }).message)
-          : null) ||
-        (typeof err === "string" ? err : null) ||
-        "Could not complete profile. Please try again.";
-
-      if (
-        apiErr?.statusCode === 409 ||
-        message.toLowerCase().includes("phone number is already in use")
-      ) {
-        setError("phone", {
-          message: message || "Phone number is already in use",
-        });
-        return;
-      }
-
-      // If profile is already marked complete, redirect directly to verification
-      if (
-        message.toLowerCase().includes("already complete") ||
-        (apiErr?.statusCode === 400 && message.toLowerCase().includes("already complete"))
-      ) {
-        router.push("/verification");
-        return;
-      }
-
-      setRootError(message);
+      setError(
+        err instanceof Error ? err.message : "Could not save your profile."
+      );
+    } finally {
+      setIsBusy(false);
     }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto p-6 sm:p-8 rounded-md border border-(--line) bg-(--surface) flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-bold font-display text-(--ink)">
-          Complete your profile
-        </h1>
-        <p className="mt-1 text-sm text-(--ink-soft)">
-          We call this number to verify your account, and customers see it after you accept a booking.
-        </p>
-      </div>
+    <div className="mx-auto max-w-md py-8">
+      <Card>
+        <CardHeader>
+          <CardTitle>Complete your profile</CardTitle>
+          <CardDescription>
+            We call this number to verify your account and customers see it after
+            you accept a booking.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
 
-      {rootError && (
-        <div
-          role="alert"
-          className="p-3 rounded-md bg-red-50 border border-red-200 text-sm text-(--negative)"
-        >
-          {rootError}
-        </div>
-      )}
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="cp-phone">Mobile number</Label>
+              <Input
+                id="cp-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                disabled={isBusy}
+              />
+            </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        {/* Owner type: shown but not editable */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-(--ink-soft)">
-            Owner type
-          </label>
-          <div className="p-3 rounded-md border border-(--line) bg-(--paper) text-sm font-medium text-(--ink)">
-            {ownerTypeLabel}
-          </div>
-          <span className="text-xs text-(--ink-soft)">
-            Set during registration and cannot be changed.
-          </span>
-        </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cp-name">Full name</Label>
+              <Input
+                id="cp-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                disabled={isBusy}
+              />
+            </div>
 
-        <Field
-          label="Full name"
-          htmlFor="fullName"
-          required
-          error={errors.fullName?.message}
-        >
-          <Input
-            id="fullName"
-            placeholder="e.g. Ramesh Patel"
-            hasError={Boolean(errors.fullName)}
-            {...register("fullName")}
-          />
-        </Field>
+            <div className="space-y-1.5">
+              <Label htmlFor="cp-type">Owner type</Label>
+              <Input id="cp-type" value={ownerTypeLabel} disabled readOnly />
+            </div>
 
-        <Field
-          label="Mobile number"
-          htmlFor="phone"
-          required
-          hint="10-digit Indian mobile number"
-          error={errors.phone?.message}
-        >
-          <div className="flex items-center gap-2">
-            <span className="flex items-center justify-center px-3 text-sm font-medium border border-(--line) bg-(--paper) rounded-md text-(--ink-soft) min-h-[44px]">
-              +91
-            </span>
-            <Input
-              id="phone"
-              type="tel"
-              placeholder="98765 43210"
-              maxLength={10}
-              hasError={Boolean(errors.phone)}
-              {...register("phone")}
-            />
-          </div>
-        </Field>
-
-        <div className="pt-2">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            isLoading={isSubmitting}
-          >
-            Save and continue
-          </Button>
-        </div>
-      </form>
+            <Button type="submit" className="w-full" disabled={isBusy}>
+              {isBusy ? "Saving..." : "Save and continue"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
-  );
-}
-
-export default function CompleteProfilePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-sm text-(--ink-soft)">
-          Loading profile...
-        </div>
-      }
-    >
-      <CompleteProfileForm />
-    </Suspense>
   );
 }
