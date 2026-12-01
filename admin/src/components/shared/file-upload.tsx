@@ -13,8 +13,8 @@ export interface FileUploadProps {
   className?: string;
 }
 
-const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const DOC_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+const DOC_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "application/pdf"]);
 
 export function FileUpload({
   kind,
@@ -32,15 +32,17 @@ export function FileUpload({
   const maxMb = kind === "photo" ? 5 : 8;
   const allowedTypes = kind === "photo" ? PHOTO_TYPES : DOC_TYPES;
   const accept =
-    kind === "photo" ? "image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp,application/pdf";
+    kind === "photo"
+      ? "image/jpeg,image/png,image/webp,image/avif"
+      : "image/jpeg,image/png,image/webp,image/avif,application/pdf";
 
   const handleFile = (file: File | undefined) => {
     if (!file) return;
     if (!allowedTypes.has(file.type)) {
       setError(
         kind === "photo"
-          ? "Only JPG, PNG or WebP images are allowed."
-          : "Only JPG, PNG, WebP or PDF files are allowed."
+          ? "Only JPG, PNG, WebP or AVIF images are allowed."
+          : "Only JPG, PNG, WebP, AVIF or PDF files are allowed."
       );
       return;
     }
