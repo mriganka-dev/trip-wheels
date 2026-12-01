@@ -28,9 +28,9 @@ const Header = () => {
     : [];
 
   return (
-    <header className={cn("sticky top-0 z-20 bg-background border-b border-border")}>
-      <nav>
-        <div className="mx-auto flex items-center justify-between h-14 px-4">
+    <header className={cn("sticky top-0 z-20 h-14 shrink-0 bg-background border-b border-border")}>
+      <nav className="h-full">
+        <div className="mx-auto flex items-center justify-between h-full px-4">
           <div className="flex gap-2 items-center">
             <div className="block lg:hidden">
               <FullLogo />

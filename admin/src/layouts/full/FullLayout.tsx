@@ -17,7 +17,7 @@ const FullLayout: FC<{ children: ReactNode }> = ({ children }) => {
     >
       <Sidebar />
 
-      <SidebarInset className="outline outline-border m-2 rounded-none! overflow-hidden">
+      <SidebarInset className="border border-border m-2 rounded-none! h-[calc(100vh-1rem)] overflow-y-auto">
         <Header />
 
         <div className="flex flex-1 flex-col gap-4 p-4">
