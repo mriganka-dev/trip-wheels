@@ -12,29 +12,38 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState } from "react";
 import SocialButtons from "./social-buttons";
 import logodark from "@/assets/images/logos/logoicon-dark.svg"
 import logoicon from "@/assets/images/logos/logoicon.svg"
+import { useAuth } from "@/hooks/use-auth";
 
 
 const AuthLogin = () => {
   const router = useRouter();
+  const { login, isLoggingIn } = useAuth();
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
 
     const form = e.currentTarget;
     const username = form.username.value.trim();
     const password = form.password.value.trim();
 
     if (!username || !password) {
-      alert("Please fill in all fields");
+      setError("Please enter your email and password.");
       return;
     }
 
-    // Success - redirect or call API
-    router.push("/");
+    try {
+      await login({ emailOrPhone: username, password });
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed. Please try again.");
+    }
   };
 
   return (
