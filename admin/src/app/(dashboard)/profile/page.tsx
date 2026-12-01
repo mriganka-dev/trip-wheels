@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FileUpload } from "@/components/shared/file-upload";
+import { subscribeToPush, unsubscribeFromPush } from "@/lib/push";
 import { useAuth } from "@/hooks/use-auth";
 import {
   changePassword,
@@ -111,6 +112,13 @@ export default function ProfilePage() {
     if (key === "email") setEmailPref(value);
     if (key === "push") setPushPref(value);
     try {
+      if (key === "push") {
+        if (value) {
+          await subscribeToPush();
+        } else {
+          await unsubscribeFromPush();
+        }
+      }
       await updateNotificationPreferences({ [key]: value });
       await refetchUser();
       toast.success("Preferences saved.");

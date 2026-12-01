@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import BreadcrumbComp from "@/layouts/full/shared/breadcrumb/BreadcrumbComp";
+import { PushSetupCard } from "@/components/shared/push-setup-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +73,8 @@ export default function NotificationsPage() {
   return (
     <div className="flex flex-col gap-5">
       <BreadcrumbComp title="Notifications" />
+
+      <PushSetupCard />
 
       <Card>
         <CardHeader className="border-b border-border flex flex-row items-center justify-between gap-3">
