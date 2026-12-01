@@ -1,26 +1,29 @@
 "use client";
 
 import OverviewTab from "@/components/dashboards/modern/overview-tab";
-import ProjectsOrders from "src/components/dashboards/modern/projects-orders";
-import StyleAwareWrapper from "src/components/shared/StyleAwareWrapper";
-import StyleDivider from "src/components/shared/StyleDivider";
+import ProjectsOrders from "@/components/dashboards/modern/projects-orders";
+import {
+  KeyInsightsCard,
+  FleetTrustCard,
+} from "@/components/dashboards/modern/today-summary-cards";
 
-const page = () => {
+const ModernDashboard = () => {
   return (
-    <>
-      <div className="pb-4">
+    <div className="grid grid-cols-12 gap-5">
+      <div className="lg:col-span-8 col-span-12">
         <OverviewTab />
       </div>
-      <StyleAwareWrapper
-        lyraClassName="grid grid-cols-12 p-px gap-px bg-border"
-        defaultClassName="grid grid-cols-12 gap-4"
-      >
-        <div className="col-span-12">
-          <ProjectsOrders />
-        </div>
-      </StyleAwareWrapper>
-    </>
+      <div className="lg:col-span-4 col-span-12">
+        <KeyInsightsCard />
+      </div>
+      <div className="lg:col-span-8 col-span-12">
+        <ProjectsOrders />
+      </div>
+      <div className="lg:col-span-4 col-span-12">
+        <FleetTrustCard />
+      </div>
+    </div>
   );
 };
 
-export default page;
+export default ModernDashboard;

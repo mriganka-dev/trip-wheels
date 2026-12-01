@@ -3,6 +3,7 @@
 import { FC, ReactNode } from "react";
 import Sidebar from "./vertical/sidebar/Sidebar";
 import Header from "./vertical/header/Header";
+import { AccessGate } from "@/components/providers/AccessGate";
 import { SidebarInset, SidebarProvider } from "src/components/ui/sidebar";
 import { cn } from "src/lib/utils";
 import Footer from "./shared/footer/Footer";
@@ -20,7 +21,9 @@ const FullLayout: FC<{ children: ReactNode }> = ({ children }) => {
 
         <div className="flex flex-1 flex-col gap-4 p-4">
           <div className={cn("w-full mx-auto", "container")}>
-            <div className="min-h-[calc(100vh-140px)]">{children}</div>
+            <div className="min-h-[calc(100vh-140px)]">
+              <AccessGate>{children}</AccessGate>
+            </div>
             <div className="pt-6">
               <Footer />
             </div>

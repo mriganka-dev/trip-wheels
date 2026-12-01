@@ -46,7 +46,7 @@ export default function Notifications({ className }: { className?: string }) {
               ? `You have ${unread} unread notification${unread === 1 ? "" : "s"}.`
               : "No unread notifications."}
           </p>
-          <Button className="w-full" render={<Link href="/notifications" />}>
+          <Button className="w-full" nativeButton={false} render={<Link href="/notifications" />}>
             View all notifications
           </Button>
         </PopoverContent>

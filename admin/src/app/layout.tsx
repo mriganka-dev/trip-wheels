@@ -30,6 +30,9 @@ export default function RootLayout({
     <html
       lang="en"
       className="style-lyra"
+      data-color-theme="CUSTOM_THEME"
+      data-layout="vertical"
+      data-boxed-layout="boxed"
       data-sidebar-type="true"
       data-card-shadow="false"
       suppressHydrationWarning

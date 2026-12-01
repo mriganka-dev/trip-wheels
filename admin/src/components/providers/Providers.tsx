@@ -21,7 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="system" storageKey="trip-wheels-partner-theme">
+      <ThemeProvider defaultTheme="light" storageKey="trip-wheels-partner-theme">
         {children}
         <Toaster />
       </ThemeProvider>

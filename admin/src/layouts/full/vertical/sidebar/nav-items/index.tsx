@@ -25,7 +25,7 @@ export default function NavItem({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 w-full group relative group-data-[state=collapsed]:px-2.5 px-3 py-2 my-0.5 transition-colors duration-150 rounded-md hover:bg-primary/5",
+        "flex items-center gap-3 w-full group relative group-data-[state=collapsed]:px-2.5 px-3 py-2.5 my-0.5 transition-colors duration-150 rounded-lg hover:bg-primary/5",
         isActive && "bg-primary text-primary-foreground hover:bg-primary font-medium",
         className
       )}

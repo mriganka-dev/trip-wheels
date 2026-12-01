@@ -61,7 +61,7 @@ export default function ProjectsOrders() {
         <Button
           variant="ghost"
           size="sm"
-          render={<Link href="/bookings" />}
+          nativeButton={false} render={<Link href="/bookings" />}
           className="text-xs text-muted-foreground hover:text-primary"
         >
           View all
@@ -195,7 +195,7 @@ export default function ProjectsOrders() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              render={<Link href={`/bookings/${booking._id}`} />}
+                              nativeButton={false} render={<Link href={`/bookings/${booking._id}`} />}
                               className="p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
                               aria-label="Open booking"
                             >

@@ -1,22 +1,36 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import { PanelLeft, Search } from "lucide-react";
 import { useSidebar } from "src/components/ui/sidebar";
 import { Button } from "src/components/ui/button";
-import { PanelLeft } from 'lucide-react';
-
+import { Input } from "src/components/ui/input";
+import { Separator } from "src/components/ui/separator";
 import { cn } from "src/lib/utils";
 import FullLogo from "../../shared/logo/FullLogo";
 import Profile from "./Profile";
 import LightDark from "./Light-Dark";
 import Notifications from "./Notifications";
+import sidebaritems from "../sidebar/sidebaritems";
+
+const allNavItems = sidebaritems.flatMap((section) => section.items ?? []);
 
 const Header = () => {
   const { toggleSidebar } = useSidebar();
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+
+  const results = query.trim()
+    ? allNavItems.filter((item) =>
+        item.name.toLowerCase().includes(query.trim().toLowerCase())
+      )
+    : [];
 
   return (
-    <header className={cn(`sticky top-0 z-2 bg-background border-b border-border`)}>
+    <header className={cn("sticky top-0 z-20 bg-background border-b border-border")}>
       <nav>
-        <div className="mx-auto flex flex-wrap items-center justify-between p-2">
+        <div className="mx-auto flex items-center justify-between h-14 px-4">
           <div className="flex gap-2 items-center">
             <div className="block lg:hidden">
               <FullLogo />
@@ -25,14 +39,49 @@ const Header = () => {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Toggle sidebar"
               className="p-2 hover:bg-primary/5 rounded-full transition cursor-pointer"
               onClick={toggleSidebar}
             >
-              <PanelLeft size={21} />
+              <PanelLeft size={20} />
             </Button>
+
+            <Separator
+              orientation="vertical"
+              className="h-5 w-px mx-1 bg-border self-center hidden sm:block"
+            />
+
+            <div className="relative hidden sm:block w-60">
+              <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setTimeout(() => setFocused(false), 150)}
+                placeholder="Search..."
+                aria-label="Search pages"
+                className="pl-9 h-9 rounded-md bg-background"
+              />
+              {focused && results.length > 0 && (
+                <div className="absolute left-0 right-0 top-10 z-30 rounded-lg border border-border bg-popover p-1 shadow-md">
+                  {results.map((item) => (
+                    <Link
+                      key={item.url}
+                      href={item.url || "/"}
+                      onClick={() => setQuery("")}
+                      className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
+                    >
+                      {item.icon && <item.icon className="h-4 w-4 text-muted-foreground" />}
+                      <span>{item.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex sm:gap-1 gap-0 items-center">
+          <div className="flex items-center gap-1">
             <LightDark />
             <Notifications className="sm:block hidden" />
             <Profile />
