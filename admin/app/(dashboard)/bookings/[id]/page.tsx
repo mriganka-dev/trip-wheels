@@ -1,690 +1,498 @@
 "use client";
 
-import React, { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { differenceInHours, isAfter, parseISO } from "date-fns";
-import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeft,
-  Clock,
-  Copy,
-  Phone,
-  ShieldAlert,
-} from "lucide-react";
-import { AppShell } from "@/components/layout/app-shell";
-import { Badge } from "@/components/ui/badge";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Countdown } from "@/components/ui/countdown";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useToast } from "@/components/ui/toast";
-import { AcceptBookingDialog } from "@/components/bookings/accept-booking-dialog";
-import { RejectBookingDialog } from "@/components/bookings/reject-booking-dialog";
-import { ConfirmVehicleSection } from "@/components/bookings/confirm-vehicle-section";
-import { ReportUnavailableDialog } from "@/components/bookings/report-unavailable-dialog";
-import { PickupPointSection } from "@/components/bookings/pickup-point-section";
-import { ReadinessSection } from "@/components/bookings/readiness-section";
-import { HandoverSection } from "@/components/bookings/handover-section";
-import { CompleteTripDialog } from "@/components/bookings/complete-trip-dialog";
-import { CancelBookingDialog } from "@/components/bookings/cancel-booking-dialog";
-import { ModificationRequestsSection } from "@/components/bookings/modification-requests-section";
-import { HistorySection } from "@/components/bookings/history-section";
-import { RaiseIssueDialog } from "@/components/issues/raise-issue-dialog";
-import { useAuth } from "@/hooks/use-auth";
-import { getBooking } from "@/lib/api/bookings";
-import { queryKeys } from "@/lib/query-keys";
-import { getBookingStatusMeta } from "@/lib/constants";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Countdown } from "@/components/shared/countdown";
+import { DetailRow, PhoneLink } from "@/components/shared/detail-row";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
-  formatCurrency,
-  formatDateTime,
-  formatDurationBetween,
-  formatDurationHours,
-  formatPhone,
-  getTelLink,
-} from "@/lib/format";
-import type { Booking } from "@/types/booking";
+  acceptBooking,
+  cancelBooking,
+  completeBooking,
+  confirmPickupReady,
+  confirmVehicle,
+  declineHandover,
+  getBooking,
+  markNoShow,
+  recordHandover,
+  rejectBooking,
+  reportVehicleUnavailable,
+} from "@/lib/api/bookings";
+import { queryKeys } from "@/lib/query-keys";
+import { toast } from "sonner";
 
-const TERMINAL_STATUSES = [
+const FINAL_STATUSES = new Set([
   "completed",
+  "no_show",
+  "handover_declined",
   "rejected",
   "expired",
-  "cancelled_by_customer",
-  "cancelled_by_publisher",
+  "cancelled",
   "vehicle_unavailable",
-  "handover_declined",
-  "no_show",
-];
+]);
 
-export default function BookingDetailPage() {
-  const params = useParams<{ id: string }>();
-  const id = params?.id as string;
-  const router = useRouter();
-  const { user } = useAuth();
-  const { showToast } = useToast();
+export default function BookingDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const queryClient = useQueryClient();
 
-  const [isAcceptOpen, setIsAcceptOpen] = useState(false);
-  const [isRejectOpen, setIsRejectOpen] = useState(false);
-  const [isRaiseIssueOpen, setIsRaiseIssueOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [unavailOpen, setUnavailOpen] = useState(false);
+  const [completeOpen, setCompleteOpen] = useState(false);
+  const [declineOpen, setDeclineOpen] = useState(false);
 
-  const {
-    data: booking,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery<Booking>({
+  const [chassis, setChassis] = useState("");
+  const [regNumber, setRegNumber] = useState("");
+  const [color, setColor] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const [idChecked, setIdChecked] = useState(false);
+  const [licenseChecked, setLicenseChecked] = useState(false);
+
+  const bookingQuery = useQuery({
     queryKey: queryKeys.bookings.detail(id),
     queryFn: () => getBooking(id),
-    enabled: Boolean(id),
-    refetchInterval: (query) => {
-      const status = query.state.data?.status;
-      return status && TERMINAL_STATUSES.includes(status) ? false : 30000;
-    },
-    refetchOnWindowFocus: true,
+    refetchInterval: (q) =>
+      q.state.data && FINAL_STATUSES.has(q.state.data.status) ? false : 30_000,
   });
 
-  const handleCopyPhone = (phone: string) => {
-    navigator.clipboard.writeText(phone);
-    showToast(`${formatPhone(phone)} copied to clipboard`, "neutral");
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
   };
 
-  if (isLoading) {
-    return (
-      <AppShell title="Booking Details">
-        <div className="space-y-6">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-28 w-full rounded-md" />
-          <Skeleton className="h-48 w-full rounded-md" />
-          <Skeleton className="h-48 w-full rounded-md" />
-        </div>
-      </AppShell>
-    );
+  const acceptMutation = useMutation({
+    mutationFn: () => acceptBooking(id, {}),
+    onSuccess: () => {
+      toast.success("Request accepted.");
+      setAcceptOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (reason?: string) => rejectBooking(id, { reason }),
+    onSuccess: () => {
+      toast.success("Request rejected.");
+      setRejectOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const confirmVehMutation = useMutation({
+    mutationFn: () =>
+      confirmVehicle(id, {
+        chassisNumber: chassis.trim(),
+        registrationNumber: regNumber.trim().toUpperCase(),
+        color: color.trim() || undefined,
+        notes: notes.trim() || undefined,
+      }),
+    onSuccess: () => {
+      toast.success("Vehicle confirmed.");
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const readyMutation = useMutation({
+    mutationFn: () => confirmPickupReady(id),
+    onSuccess: () => {
+      toast.success("Pickup readiness confirmed.");
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const handoverMutation = useMutation({
+    mutationFn: () => recordHandover(id, {}),
+    onSuccess: () => {
+      toast.success("Vehicle handed over.");
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const declineMutation = useMutation({
+    mutationFn: (note?: string) =>
+      declineHandover(id, { reason: "other", notes: note }),
+    onSuccess: () => {
+      toast.success("Handover declined.");
+      setDeclineOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const noShowMutation = useMutation({
+    mutationFn: () => markNoShow(id),
+    onSuccess: () => {
+      toast.success("Marked as no show.");
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: () => completeBooking(id, {}),
+    onSuccess: () => {
+      toast.success("Trip completed.");
+      setCompleteOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (reason?: string) =>
+      cancelBooking(id, { reason: reason ?? "Cancelled by partner" }),
+    onSuccess: () => {
+      toast.success("Booking cancelled.");
+      setCancelOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  const unavailMutation = useMutation({
+    mutationFn: (note?: string) =>
+      reportVehicleUnavailable(id, { reason: "other", notes: note }),
+    onSuccess: () => {
+      toast.success("Reported vehicle unavailable.");
+      setUnavailOpen(false);
+      refresh();
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed."),
+  });
+
+  if (bookingQuery.isLoading) {
+    return <Skeleton className="h-64 w-full" />;
   }
 
-  if (isError || !booking) {
-    return (
-      <AppShell title="Booking Details">
-        <div className="rounded-md border border-rose-200 bg-rose-50 p-6 text-center space-y-4">
-          <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-          <div>
-            <h2 className="text-base font-semibold text-rose-900">
-              Failed to load booking
-            </h2>
-            <p className="text-sm text-rose-700 mt-1">
-              {(error as Error)?.message || "The booking could not be found or retrieved."}
-            </p>
-          </div>
-          <div className="flex justify-center gap-3">
-            <Button variant="secondary" onClick={() => router.push("/bookings")}>
-              Back to bookings
-            </Button>
-            <Button onClick={() => refetch()}>Retry</Button>
-          </div>
-        </div>
-      </AppShell>
-    );
+  const b = bookingQuery.data;
+  if (!b) {
+    return <p className="text-sm text-muted-foreground">Booking not found.</p>;
   }
 
-  const meta = getBookingStatusMeta(booking.status);
-  const isRequested = booking.status === "requested";
-  const isConfirmed = booking.status === "confirmed";
-  const isOngoing = booking.status === "ongoing";
-
-  const now = new Date();
-  const startAt = parseISO(booking.startAt);
-  const endAt = parseISO(booking.endAt);
-  const hoursUntilPickup = differenceInHours(startAt, now);
-  const isPastPickup = isAfter(now, startAt);
-  const isOverdue = booking.isOverdue || (isOngoing && isAfter(now, endAt));
-
-  // Determine "What you need to do now" copy & action
-  let actionTitle = "Status update";
-  let actionDescription = "No action required at this moment.";
-  let showAcceptRejectInAction = false;
-
-  if (isRequested) {
-    actionTitle = "Waiting for your response";
-    actionDescription =
-      "A customer requested this vehicle. Accept or decline before the response deadline.";
-    showAcceptRejectInAction = true;
-  } else if (isConfirmed) {
-    const isVehicleConfirmed = Boolean(booking.vehicleConfirmation?.confirmedAt);
-    const isPickupFinalized = Boolean(booking.pickup?.finalizedAt);
-    const isIndividual =
-      user?.role === "individual" || booking.pickup?.mode === "flexible";
-
-    if (booking.vehicleConfirmation?.missedAt || (!isVehicleConfirmed && hoursUntilPickup <= 24)) {
-      actionTitle = "Confirm the exact vehicle";
-      actionDescription =
-        "The vehicle confirmation deadline is near or has passed. Confirm the chassis and registration number below.";
-    } else if (isIndividual && !isPickupFinalized) {
-      actionTitle = "Set exact pickup point";
-      actionDescription =
-        "Agree the exact pickup location with the customer and save it below so they can find you.";
-    } else if (hoursUntilPickup <= 24 && !booking.prePickupConfirmedAt) {
-      actionTitle = "Confirm pickup readiness";
-      actionDescription =
-        "Inspect the vehicle and confirm your readiness for pickup below.";
-    } else if (isPastPickup) {
-      actionTitle = "Hand over vehicle";
-      actionDescription =
-        "The customer is scheduled to pick up. Check ID and license below to hand over the vehicle.";
-    } else {
-      actionTitle = "Upcoming pickup scheduled";
-      actionDescription = `Prepare the vehicle for pickup on ${formatDateTime(booking.startAt)}.`;
-    }
-  } else if (isOngoing) {
-    if (isOverdue) {
-      actionTitle = "Return time has passed";
-      actionDescription =
-        "The scheduled return time has passed. Inspect the vehicle and complete the trip below.";
-    } else {
-      actionTitle = "Vehicle is on trip";
-      actionDescription = `Return is scheduled for ${formatDateTime(booking.endAt)}.`;
-    }
-  } else if (booking.status === "completed") {
-    actionTitle = "Trip completed";
-    actionDescription = "This trip was successfully completed. No further action needed.";
-  } else if (booking.status === "handover_declined") {
-    actionTitle = "Handover declined";
-    actionDescription =
-      "Handover was declined at pickup. Recorded for platform verification.";
-  } else if (booking.status === "no_show") {
-    actionTitle = "Marked as no show";
-    actionDescription = "Customer did not arrive within the grace period.";
-  } else if (booking.status === "vehicle_unavailable") {
-    actionTitle = "Vehicle reported unavailable";
-    actionDescription = "The customer was notified and offered alternative options.";
-  } else if (booking.status === "rejected") {
-    actionTitle = "Request declined";
-    actionDescription = "You declined this booking request.";
-  } else if (booking.status === "expired") {
-    actionTitle = "Request expired";
-    actionDescription = "This request expired without a response.";
-  } else if (
-    booking.status === "cancelled_by_customer" ||
-    booking.status === "cancelled_by_publisher"
-  ) {
-    actionTitle = "Booking cancelled";
-    actionDescription = "This booking was cancelled.";
-  }
+  const customerName = typeof b.customer === "object" ? b.customer.name : "Customer";
+  const customerPhone = typeof b.customer === "object" ? b.customer.phone : undefined;
+  const vehicleName =
+    typeof b.vehicle === "object" ? `${b.vehicle.brand} ${b.vehicle.model}` : "Vehicle";
 
   return (
-    <AppShell title={`Booking ${booking.bookingCode}`}>
-      <div className="space-y-6">
-        {/* Navigation back */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/bookings"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-(--ink-soft) hover:text-(--ink) transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to bookings
-          </Link>
-          <Badge tone={meta.tone}>{meta.label}</Badge>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold">{b.bookingCode}</h1>
+          <StatusBadge label={b.status} />
         </div>
-
-        {/* Page Header */}
-        <header className="rounded-md border border-(--line) bg-(--surface) p-6">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs uppercase tracking-wider text-(--ink-soft)">
-                  {booking.bookingCode}
-                </span>
-              </div>
-              <h1 className="text-xl font-bold font-display text-(--ink) mt-1">
-                {booking.vehicle.brand} {booking.vehicle.model}
-              </h1>
-              <p className="text-sm text-(--ink-soft) mt-0.5">
-                {formatDateTime(booking.startAt)} to {formatDateTime(booking.endAt)} (
-                {formatDurationBetween(booking.startAt, booking.endAt)})
-              </p>
-            </div>
-
-            {/* Quiet top action buttons */}
-            <div className="flex flex-wrap items-center gap-2">
-              {isConfirmed && !isPastPickup && (
-                <>
-                  <ReportUnavailableDialog booking={booking} />
-                  <CancelBookingDialog booking={booking} />
-                </>
-              )}
-              {!isRequested && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsRaiseIssueOpen(true)}
-                  className="text-(--ink-soft) hover:text-(--ink)"
-                >
-                  Report issue
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* "What you need to do now" action bar */}
-          <div className="mt-5 rounded border border-(--line) bg-(--surface-soft) p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-xs uppercase tracking-wider font-semibold text-(--ink-soft)">
-                What you need to do now
-              </span>
-              <p className="text-sm font-medium text-(--ink)">{actionTitle}</p>
-              <p className="text-xs text-(--ink-soft)">{actionDescription}</p>
-            </div>
-
-            {showAcceptRejectInAction && (
-              <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0">
-                <Button
-                  size="sm"
-                  onClick={() => setIsAcceptOpen(true)}
-                  className="bg-(--brand) hover:bg-(--brand-hover) text-white"
-                >
-                  Accept request
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsRejectOpen(true)}
-                >
-                  Decline
-                </Button>
-              </div>
-            )}
-          </div>
-        </header>
-
-        {/* Critical Banners */}
-        {booking.vehicleConfirmation?.missedAt && !booking.vehicleConfirmation?.confirmedAt && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-4 flex items-start gap-3 text-amber-900">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <p className="font-semibold">
-                The vehicle confirmation deadline has passed. Confirm now.
-              </p>
-              <p className="text-xs text-amber-800 mt-0.5">
-                The customer has been notified. Confirm the registration and chassis number below immediately to avoid score penalty.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {isOverdue && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-4 flex items-start gap-3 text-amber-900">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <p className="font-semibold">The return time has passed.</p>
-              <p className="text-xs text-amber-800 mt-0.5">
-                Trips complete automatically a few hours after the return time if nobody marks it. Complete the trip once the vehicle is returned.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {booking.hasOpenIssue && (
-          <div className="rounded-md border border-rose-300 bg-rose-50 p-4 flex items-start justify-between gap-3 text-rose-900">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-rose-700" />
-              <div className="text-sm">
-                <p className="font-semibold">There is an open issue on this booking.</p>
-                <p className="text-xs text-rose-700 mt-0.5">
-                  An issue was reported by the customer or admin team.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/issues"
-              className="text-xs font-semibold text-rose-800 underline hover:text-rose-950 shrink-0"
-            >
-              View issues
-            </Link>
-          </div>
-        )}
-
-        {/* Terminal status explanation banners */}
-        {booking.status === "handover_declined" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">
-              Handover was declined for this booking.
-            </p>
-            <p>
-              The reason ({booking.handover?.declined?.reason || "verification failure"}) is recorded for the Admin team and does not count against your reliability score. No further action is needed.
-            </p>
-          </div>
-        )}
-
-        {booking.status === "no_show" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">
-              The customer did not arrive for pickup and this booking was marked as a no-show.
-            </p>
-            <p>No further action is needed.</p>
-          </div>
-        )}
-
-        {booking.status === "vehicle_unavailable" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">
-              This vehicle was reported unavailable.
-            </p>
-            <p>
-              The customer was told and alternative vehicles were offered. No further action is needed.
-            </p>
-          </div>
-        )}
-
-        {booking.status === "expired" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">
-              This request expired without a response.
-            </p>
-            <p>No further action is needed.</p>
-          </div>
-        )}
-
-        {booking.status === "rejected" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">You declined this request.</p>
-            {booking.rejectionReason && (
-              <p>Reason recorded: {booking.rejectionReason}</p>
-            )}
-            <p>No further action is needed.</p>
-          </div>
-        )}
-
-        {(booking.status === "cancelled_by_customer" ||
-          booking.status === "cancelled_by_publisher") && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">This booking has been cancelled.</p>
-            {booking.cancellation?.reason && (
-              <p>Reason: {booking.cancellation.reason}</p>
-            )}
-            <p>No further action is needed.</p>
-          </div>
-        )}
-
-        {booking.status === "completed" && (
-          <div className="rounded-md border border-(--line) bg-(--surface-soft) p-4 text-xs text-(--ink-soft) space-y-1">
-            <p className="font-medium text-(--ink)">
-              This trip is completed and closed.
-            </p>
-            <p>No further action is needed.</p>
-          </div>
-        )}
-
-        {/* Section: Response Deadline (if requested) */}
-        {isRequested && booking.responseDeadlineAt && (
-          <section className="rounded-md border border-(--brand) bg-(--brand)/5 p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <span className="text-xs uppercase tracking-wider font-semibold text-(--brand)">
-                  Response Deadline
-                </span>
-                <div className="flex items-center gap-2 mt-1">
-                  <Clock className="w-5 h-5 text-(--brand)" />
-                  <Countdown
-                    deadline={booking.responseDeadlineAt}
-                    className="text-lg font-bold font-display text-(--brand)"
-                  />
-                </div>
-                <p className="text-xs text-(--ink-soft) mt-1">
-                  Deadline: {formatDateTime(booking.responseDeadlineAt)}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={() => setIsAcceptOpen(true)}
-                  className="bg-(--brand) hover:bg-(--brand-hover) text-white"
-                >
-                  Accept request
-                </Button>
-                <Button variant="secondary" onClick={() => setIsRejectOpen(true)}>
-                  Decline request
-                </Button>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Section: Pending Date Change Requests */}
-        <ModificationRequestsSection booking={booking} />
-
-        {/* Section: Customer Information */}
-        <section className="rounded-md border border-(--line) bg-(--surface) p-6">
-          <div className="pb-4 border-b border-(--line)">
-            <h2 className="text-base font-semibold text-(--ink)">Customer</h2>
-            <p className="text-sm text-(--ink-soft) mt-0.5">
-              Contact and verification details for this traveler.
-            </p>
-          </div>
-
-          <div className="mt-4">
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Full name
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {booking.customer?.fullName || "Not provided"}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Phone number
-                </dt>
-                <dd className="mt-0.5">
-                  {booking.customer?.phone ? (
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={getTelLink(booking.customer.phone)}
-                        className="font-medium text-(--brand) hover:underline flex items-center gap-1.5"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        {formatPhone(booking.customer.phone)}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyPhone(booking.customer!.phone!)}
-                        className="inline-flex items-center gap-1 text-xs text-(--ink-soft) hover:text-(--ink) border border-(--line) rounded px-2 py-0.5"
-                        aria-label="Copy phone number"
-                      >
-                        <Copy className="w-3 h-3" />
-                        Copy
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-(--ink-soft) italic">
-                      Available after you accept
-                    </span>
-                  )}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Customer reliability
-                </dt>
-                <dd className="text-(--ink) mt-0.5">
-                  {booking.customer?.reliability?.score != null ? (
-                    <span>
-                      Score: {booking.customer.reliability.score} (
-                      {booking.customer.reliability.completedTrips || 0} completed trips)
-                    </span>
-                  ) : (
-                    <span className="text-(--ink-soft)">New traveler</span>
-                  )}
-                </dd>
-              </div>
-
-              {booking.customerNote && (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                    Customer note
-                  </dt>
-                  <dd className="text-(--ink) mt-0.5 bg-(--surface-soft) p-3 rounded border border-(--line)">
-                    &quot;{booking.customerNote}&quot;
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        </section>
-
-        {/* Section: Dates and Vehicle */}
-        <section className="rounded-md border border-(--line) bg-(--surface) p-6">
-          <div className="pb-4 border-b border-(--line)">
-            <h2 className="text-base font-semibold text-(--ink)">
-              Dates and vehicle
-            </h2>
-            <p className="text-sm text-(--ink-soft) mt-0.5">
-              Scheduled window, vehicle model, and informational pricing estimate.
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-4">
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Pickup time
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {formatDateTime(booking.startAt)}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Return time
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {formatDateTime(booking.endAt)}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Booked vehicle
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {booking.vehicle.brand} {booking.vehicle.model} ({booking.vehicle.type})
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Assigned vehicle
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {booking.assignedVehicle
-                    ? `${booking.assignedVehicle.brand} ${booking.assignedVehicle.model}`
-                    : `${booking.vehicle.brand} ${booking.vehicle.model}`}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Total rental duration
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {booking.durationHours
-                    ? formatDurationHours(booking.durationHours)
-                    : formatDurationBetween(booking.startAt, booking.endAt)}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="text-xs uppercase tracking-wider font-medium text-(--ink-soft)">
-                  Informational total
-                </dt>
-                <dd className="font-medium text-(--ink) mt-0.5">
-                  {booking.pricingSnapshot?.estimatedTotal != null
-                    ? formatCurrency(booking.pricingSnapshot.estimatedTotal)
-                    : "To be confirmed"}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="rounded border border-(--line) bg-(--surface-soft) p-3 text-xs text-(--ink-soft)">
-              You collect the rent from the customer at pickup. Trip Wheels does not collect or process rental payments.
-            </div>
-          </div>
-        </section>
-
-        {/* Section: Pickup point (shown for confirmed and later) */}
-        {!isRequested && (
-          <PickupPointSection
-            booking={booking}
-            userRole={user?.role}
-            onSuccess={() => refetch()}
-          />
-        )}
-
-        {/* Section: Confirm exact vehicle (shown when confirmed, before handover) */}
-        {isConfirmed && (
-          <ConfirmVehicleSection booking={booking} onSuccess={() => refetch()} />
-        )}
-
-        {/* Section: Pickup readiness (shown when confirmed, within 24h of pickup) */}
-        {isConfirmed && hoursUntilPickup <= 24 && (
-          <ReadinessSection booking={booking} onSuccess={() => refetch()} />
-        )}
-
-        {/* Section: Handover (shown when confirmed, at or near pickup) */}
-        {isConfirmed && (
-          <HandoverSection booking={booking} onSuccess={() => refetch()} />
-        )}
-
-        {/* Section: Complete trip (shown when ongoing) */}
-        {isOngoing && (
-          <section className="rounded-md border border-(--line) bg-(--surface) p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h2 className="text-base font-semibold text-(--ink)">
-                  Complete trip
-                </h2>
-                <p className="text-sm text-(--ink-soft) mt-0.5">
-                  Once the customer returns the vehicle and keys, mark the trip complete.
-                </p>
-              </div>
-              <CompleteTripDialog booking={booking} onSuccess={() => refetch()} />
-            </div>
-          </section>
-        )}
-
-        {/* Section: Activity History (always) */}
-        <HistorySection
-          statusHistory={booking.statusHistory}
-          createdAt={booking.createdAt}
-        />
+        <Button variant="outline" size="sm" render={<Link href="/bookings" />}>
+          Back
+        </Button>
       </div>
 
-      {/* Accept & Reject Dialogs */}
-      <AcceptBookingDialog
-        booking={booking}
-        isOpen={isAcceptOpen}
-        onClose={() => setIsAcceptOpen(false)}
-        userRole={user?.role}
-        onSuccess={() => refetch()}
+      {b.vehicleConfirmation?.missedAt && (
+        <Alert variant="destructive">
+          <AlertTitle>Vehicle confirmation overdue</AlertTitle>
+          <AlertDescription>
+            The vehicle confirmation deadline has passed. Confirm now.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {b.isOverdue && (
+        <Alert variant="destructive">
+          <AlertTitle>Return overdue</AlertTitle>
+          <AlertDescription>The return time has passed.</AlertDescription>
+        </Alert>
+      )}
+
+      {b.hasOpenIssue && (
+        <Alert>
+          <AlertTitle>Open issue</AlertTitle>
+          <AlertDescription className="flex items-center justify-between">
+            <span>There is an open issue on this booking.</span>
+            <Button size="sm" variant="outline" render={<Link href="/issues" />}>
+              View issues
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {b.status === "requested" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Response deadline</CardTitle>
+            <CardDescription>
+              {b.responseDeadlineAt ? (
+                <Countdown deadline={b.responseDeadlineAt} />
+              ) : (
+                "Reply to this request."
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex gap-2">
+            <Button onClick={() => setAcceptOpen(true)}>Accept</Button>
+            <Button variant="outline" onClick={() => setRejectOpen(true)}>
+              Reject
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Customer</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DetailRow label="Name" value={customerName} />
+          <DetailRow
+            label="Phone"
+            value={
+              customerPhone ? (
+                <PhoneLink phone={customerPhone} />
+              ) : (
+                <span className="text-muted-foreground">Available after you accept.</span>
+              )
+            }
+          />
+          {b.customerNote && <DetailRow label="Note" value={b.customerNote} />}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Dates and vehicle</CardTitle>
+          <CardDescription>
+            You collect the rent from the customer at pickup.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DetailRow label="Vehicle" value={vehicleName} />
+          <DetailRow label="Pickup" value={b.pickupDate?.slice(0, 16) ?? "-"} />
+          <DetailRow label="Return" value={b.returnDate?.slice(0, 16) ?? "-"} />
+          <DetailRow label="Total price" value={b.totalPrice ?? "-"} />
+        </CardContent>
+      </Card>
+
+      {b.status === "confirmed" && !b.vehicleConfirmed && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Confirm the exact vehicle</CardTitle>
+            <CardDescription>
+              The customer sees these details only after you confirm, and checks them against the vehicle at pickup.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="bd-chassis">Chassis number</Label>
+                <Input
+                  id="bd-chassis"
+                  value={chassis}
+                  onChange={(e) => setChassis(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="bd-reg">Registration number</Label>
+                <Input
+                  id="bd-reg"
+                  value={regNumber}
+                  onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="bd-color">Color</Label>
+                <Input
+                  id="bd-color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="bd-notes">Notes</Label>
+                <Input
+                  id="bd-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </div>
+            </div>
+            <Button
+              disabled={!chassis.trim() || !regNumber.trim() || confirmVehMutation.isPending}
+              onClick={() => confirmVehMutation.mutate()}
+            >
+              Confirm vehicle
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {b.status === "confirmed" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Pickup & handover</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={readyMutation.isPending}
+              onClick={() => readyMutation.mutate()}
+            >
+              Yes, I am ready for this pickup
+            </Button>
+
+            <div className="space-y-2 border-t pt-3">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={idChecked}
+                  onCheckedChange={(v) => setIdChecked(Boolean(v))}
+                />
+                <span>
+                  I checked the customer&apos;s government ID and the name matches the booking ({customerName})
+                </span>
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={licenseChecked}
+                  onCheckedChange={(v) => setLicenseChecked(Boolean(v))}
+                />
+                <span>
+                  I checked a valid driving license for this type of vehicle
+                </span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                disabled={!idChecked || !licenseChecked || handoverMutation.isPending}
+                onClick={() => handoverMutation.mutate()}
+              >
+                Hand over the vehicle
+              </Button>
+              <Button variant="outline" onClick={() => setDeclineOpen(true)}>
+                Decline handover
+              </Button>
+              <Button
+                variant="outline"
+                disabled={noShowMutation.isPending}
+                onClick={() => noShowMutation.mutate()}
+              >
+                Customer did not arrive
+              </Button>
+              <Button variant="ghost" onClick={() => setUnavailOpen(true)}>
+                This vehicle is not available
+              </Button>
+              <Button variant="ghost" onClick={() => setCancelOpen(true)}>
+                Cancel booking
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {b.status === "ongoing" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Complete trip</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => setCompleteOpen(true)}>Complete trip</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <ConfirmDialog
+        open={acceptOpen}
+        onOpenChange={setAcceptOpen}
+        title="Accept this request"
+        targetName={b.bookingCode}
+        consequence="The customer will be able to see your phone number and pickup details after you accept."
+        actionLabel="Accept request"
+        isBusy={acceptMutation.isPending}
+        onConfirm={() => acceptMutation.mutate()}
       />
 
-      <RejectBookingDialog
-        booking={booking}
-        isOpen={isRejectOpen}
-        onClose={() => setIsRejectOpen(false)}
-        onSuccess={() => refetch()}
+      <ConfirmDialog
+        open={rejectOpen}
+        onOpenChange={setRejectOpen}
+        title="Reject this request"
+        targetName={b.bookingCode}
+        consequence="The customer will be shown other vehicles. Rejecting too often lowers your reliability score."
+        actionLabel="Reject request"
+        destructive
+        noteMode="optional"
+        noteLabel="Reason (optional)"
+        isBusy={rejectMutation.isPending}
+        onConfirm={(n) => rejectMutation.mutate(n)}
       />
 
-      <RaiseIssueDialog
-        bookingId={booking._id}
-        bookingCode={booking.bookingCode}
-        isOpen={isRaiseIssueOpen}
-        onClose={() => setIsRaiseIssueOpen(false)}
-        onSuccess={() => refetch()}
+      <ConfirmDialog
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title="Cancel booking"
+        targetName={b.bookingCode}
+        consequence="Cancelling a confirmed booking lowers your reliability score, and the customer is shown other vehicles."
+        actionLabel="Cancel booking"
+        destructive
+        noteMode="required"
+        noteLabel="Reason"
+        isBusy={cancelMutation.isPending}
+        onConfirm={(n) => cancelMutation.mutate(n)}
       />
-    </AppShell>
+
+      <ConfirmDialog
+        open={unavailOpen}
+        onOpenChange={setUnavailOpen}
+        title="This vehicle is not available"
+        targetName={b.bookingCode}
+        consequence="You must tell the customer at least 24 hours before pickup. If you tell them later it counts against your reliability score."
+        actionLabel="Report unavailable"
+        destructive
+        noteMode="optional"
+        isBusy={unavailMutation.isPending}
+        onConfirm={(n) => unavailMutation.mutate(n)}
+      />
+
+      <ConfirmDialog
+        open={declineOpen}
+        onOpenChange={setDeclineOpen}
+        title="Decline handover"
+        targetName={b.bookingCode}
+        consequence="This is recorded for the Admin team and is not counted against you."
+        actionLabel="Decline handover"
+        destructive
+        noteMode="optional"
+        isBusy={declineMutation.isPending}
+        onConfirm={(n) => declineMutation.mutate(n)}
+      />
+
+      <ConfirmDialog
+        open={completeOpen}
+        onOpenChange={setCompleteOpen}
+        title="Complete trip"
+        targetName={b.bookingCode}
+        consequence="Mark this trip as completed now."
+        actionLabel="Complete trip"
+        isBusy={completeMutation.isPending}
+        onConfirm={() => completeMutation.mutate()}
+      />
+    </div>
   );
 }
