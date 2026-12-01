@@ -1,4 +1,4 @@
-import fs from "fs";
+﻿import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -6,15 +6,23 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-const targetDirs = ["app", "components", "lib", "hooks", "types", "tests", "scripts"];
+const targetDirs = ["src", "tests", "scripts"];
 const targetFiles = ["README.md"];
 const allowedExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".md", ".html"]);
 
-// Use dynamic character codes to avoid false self-detection
 const EM_DASH = String.fromCharCode(0x2014);
 const EN_DASH = String.fromCharCode(0x2013);
 
 const EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;
+
+const templateLabelsPath = path.join(__dirname, "template-labels.txt");
+const templateLabels = fs.existsSync(templateLabelsPath)
+  ? fs
+      .readFileSync(templateLabelsPath, "utf8")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0 && !l.startsWith("#"))
+  : [];
 
 const rules = [
   {
@@ -38,7 +46,11 @@ const rules = [
     name: "Gradient styling",
     test: (line) => {
       const lower = line.toLowerCase();
-      return lower.includes("gradient");
+      return (
+        lower.includes("gradient") ||
+        line.includes("linearGradient") ||
+        line.includes("radialGradient")
+      );
     },
   },
   {
@@ -90,14 +102,48 @@ const rules = [
       );
     },
   },
+  {
+    name: "Dummy data marker",
+    skipTests: true,
+    test: (line) => {
+      const lower = line.toLowerCase();
+      return (
+        /\blorem\b/.test(lower) ||
+        /\bfaker\b/.test(lower) ||
+        lower.includes("@faker-js") ||
+        lower.includes("example.com") ||
+        /\bacme\b/.test(lower) ||
+        lower.includes("shadcn.jpg") ||
+        /from\s+["'](@|src)\/(data|fixtures)\b/.test(line)
+      );
+    },
+  },
+  {
+    name: "Forbidden template label",
+    skipTests: true,
+    test: (line) => {
+      return templateLabels.some((label) => line.includes(label));
+    },
+  },
 ];
 
 const violations = [];
 
 function checkFile(filePath) {
-  // Skip check-style.mjs itself
-  if (filePath === __filename) {
+  if (filePath === __filename || filePath === templateLabelsPath) {
     return;
+  }
+
+  const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/");
+  const isTestFile = relPath.startsWith("tests/");
+
+  if (!isTestFile && /\b(mock|dummy)\b/i.test(path.basename(filePath))) {
+    violations.push({
+      file: relPath,
+      line: 1,
+      rule: "Dummy or mock file name outside tests/",
+      text: path.basename(filePath),
+    });
   }
 
   const content = fs.readFileSync(filePath, "utf8");
@@ -106,9 +152,10 @@ function checkFile(filePath) {
   lines.forEach((line, index) => {
     const lineNum = index + 1;
     for (const rule of rules) {
+      if (rule.skipTests && isTestFile) continue;
       if (rule.test(line)) {
         violations.push({
-          file: path.relative(rootDir, filePath),
+          file: relPath,
           line: lineNum,
           rule: rule.name,
           text: line.trim(),

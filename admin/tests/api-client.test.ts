@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+﻿import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ApiError, apiClient } from "@/lib/api/client";
 
 describe("apiClient and ApiError", () => {

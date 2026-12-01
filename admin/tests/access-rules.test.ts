@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+﻿import { describe, it, expect } from "vitest";
 import { checkAccess } from "@/lib/access-rules";
 import type { PublisherProfile, User } from "@/types/auth";
 
