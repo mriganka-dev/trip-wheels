@@ -21,8 +21,8 @@ const FullLayout: FC<{ children: ReactNode }> = ({ children }) => {
         <Header />
 
         <div className="flex flex-1 flex-col gap-4 p-4">
-          <div className={cn("w-full mx-auto", "container")}>
-            <div className="min-h-[calc(100vh-140px)]">
+          <div className={cn("w-full mx-auto flex-1 flex flex-col", "container")}>
+            <div className="flex-1">
               <AccessGate><PwaSetup />{children}</AccessGate>
             </div>
             <div className="pt-6">

@@ -86,35 +86,35 @@ export default function ProjectsOrders() {
         ) : (
           <SimpleBar>
             <div className="overflow-x-auto">
-              <div className="min-w-[820px]">
+              <div className="w-full">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-border">
-                      <TableHead className="pl-4! px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                      <TableHead className="pl-4! px-3 py-3 h-auto text-sm font-normal text-muted-foreground">
                         <div className="flex items-center gap-1.5 whitespace-nowrap">
                           Booking
                           <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
                         </div>
                       </TableHead>
-                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground">
+                      <TableHead className="px-3 py-3 h-auto text-sm font-normal text-muted-foreground">
                         <div className="flex items-center gap-1.5 whitespace-nowrap">
                           Customer
                           <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
                         </div>
                       </TableHead>
-                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[160px]">
+                      <TableHead className="px-3 py-3 h-auto text-sm font-normal text-muted-foreground">
                         <div className="flex items-center gap-1.5 whitespace-nowrap">
                           Status
                           <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
                         </div>
                       </TableHead>
-                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                      <TableHead className="px-3 py-3 h-auto text-sm font-normal text-muted-foreground">
                         <div className="flex items-center gap-1.5 whitespace-nowrap">
                           Pickup
                           <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
                         </div>
                       </TableHead>
-                      <TableHead className="px-4 py-3 h-auto text-sm font-normal text-muted-foreground w-[180px]">
+                      <TableHead className="px-3 py-3 h-auto text-sm font-normal text-muted-foreground">
                         <div className="flex items-center gap-1.5 whitespace-nowrap">
                           Reply by
                           <ArrowDownUp size={14} className="text-muted-foreground shrink-0" />
