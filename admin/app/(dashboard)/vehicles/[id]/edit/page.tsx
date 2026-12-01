@@ -1,82 +1,120 @@
 "use client";
 
-import React from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
-import { getVehicle } from "@/lib/api/vehicles";
-import { queryKeys } from "@/lib/query-keys";
-import { AppShell } from "@/components/layout/app-shell";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { VehicleForm } from "@/components/vehicles/vehicle-form";
-import type { Vehicle } from "@/types/vehicle";
+import { getVehicle, updateVehicle } from "@/lib/api/vehicles";
+import { queryKeys } from "@/lib/query-keys";
+import { toast } from "sonner";
 
-export default function EditVehiclePage() {
-  const params = useParams();
-  const { user, profile } = useAuth();
+export default function EditVehiclePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const router = useRouter();
+  const queryClient = useQueryClient();
 
-  const id = typeof params?.id === "string" ? params.id : "";
-
-  const {
-    data: vehicle,
-    isLoading,
-    isError,
-  } = useQuery<Vehicle>({
+  const vehicleQuery = useQuery({
     queryKey: queryKeys.vehicles.detail(id),
     queryFn: () => getVehicle(id),
-    enabled: Boolean(id),
   });
 
-  if (isLoading) {
-    return (
-      <AppShell title="Loading vehicle..." subtitle="Fetching current vehicle data">
-        <div className="flex flex-col gap-4 max-w-4xl">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-96 w-full" />
-        </div>
-      </AppShell>
-    );
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [pricePerDay, setPricePerDay] = useState("");
+
+  useEffect(() => {
+    const v = vehicleQuery.data;
+    if (!v) return;
+    setBrand(v.brand);
+    setModel(v.model);
+    setPricePerDay(String(v.pricePerDay ?? ""));
+  }, [vehicleQuery.data]);
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      updateVehicle(id, {
+        brand: brand.trim(),
+        model: model.trim(),
+        pricePerDay: Number(pricePerDay),
+      }),
+    onSuccess: () => {
+      toast.success("Vehicle updated.");
+      void queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detail(id) });
+      router.replace(`/vehicles/${id}`);
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not update vehicle.");
+    },
+  });
+
+  if (vehicleQuery.isLoading) {
+    return <Skeleton className="h-64 w-full" />;
   }
 
-  if (isError || !vehicle) {
-    return (
-      <AppShell title="Vehicle not found" subtitle="The requested vehicle could not be loaded">
-        <div className="p-8 rounded-md border border-(--line) bg-(--surface) text-center max-w-md mx-auto">
-          <p className="text-sm text-(--ink-soft) mb-4">
-            This vehicle may have been removed or does not belong to your account.
-          </p>
-          <Link href="/vehicles">
-            <Button variant="secondary" size="md">
-              Back to vehicles
-            </Button>
-          </Link>
-        </div>
-      </AppShell>
-    );
+  const v = vehicleQuery.data;
+  if (!v) {
+    return <p className="text-sm text-muted-foreground">Vehicle not found.</p>;
   }
 
   return (
-    <AppShell
-      title={`Edit ${vehicle.brand} ${vehicle.model}`}
-      subtitle="Update vehicle specifications, pricing, photos or registration documents."
-      actions={
-        <Link href={`/vehicles/${id}`}>
-          <Button variant="quiet" size="md">
-            <ArrowLeft className="w-4 h-4 mr-1.5" />
-            Back to vehicle details
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">
+          Edit {v.brand} {v.model}
+        </h1>
+        <Button variant="outline" size="sm" render={<Link href={`/vehicles/${id}`} />}>
+          Back
+        </Button>
+      </div>
+
+      {v.status === "approved" && (
+        <Alert>
+          <AlertDescription>
+            Changing these details sends this vehicle for review again and hides it from customers until it is approved.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Vehicle details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="ev-brand">Brand</Label>
+            <Input id="ev-brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ev-model">Model</Label>
+            <Input id="ev-model" value={model} onChange={(e) => setModel(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ev-price">Price per day</Label>
+            <Input
+              id="ev-price"
+              type="number"
+              value={pricePerDay}
+              onChange={(e) => setPricePerDay(e.target.value)}
+            />
+          </div>
+          <Button
+            disabled={saveMutation.isPending}
+            onClick={() => saveMutation.mutate()}
+          >
+            {saveMutation.isPending ? "Saving..." : "Save and continue"}
           </Button>
-        </Link>
-      }
-    >
-      <VehicleForm
-        mode="edit"
-        initialVehicle={vehicle}
-        user={user}
-        profile={profile}
-      />
-    </AppShell>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
