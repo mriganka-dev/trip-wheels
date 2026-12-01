@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { DASHBOARD_NAME } from "@/lib/constants";
-import { ServiceWorkerRegistration } from "@/components/common/service-worker-registration";
-import { PwaInstallBanner } from "@/components/common/pwa-install-banner";
-import "./globals.css";
+import "@/css/globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -34,7 +32,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1F5C4D",
 };
 
 export default function RootLayout({
@@ -43,21 +40,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Public+Sans:wght@400;500;600&display=swap"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-(--paper) text-(--ink)">
-        <Providers>
-          {children}
-          <ServiceWorkerRegistration />
-          <PwaInstallBanner />
-        </Providers>
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <body className="min-h-full bg-background text-foreground">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -1,68 +1,38 @@
-import React from "react";
-import clsx from "clsx";
 
-export interface RadioOption {
-  value: string;
-  label: string;
-  hint?: string;
-  disabled?: boolean;
-}
 
-export interface RadioGroupProps {
-  name: string;
-  options: RadioOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  hasError?: boolean;
-  className?: string;
-}
+import { Radio as RadioPrimitive } from "@base-ui/react/radio"
+import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
 
-export function RadioGroup({
-  name,
-  options,
-  value,
-  defaultValue,
-  onChange,
-  hasError = false,
-  className,
-}: RadioGroupProps) {
+import { cn } from "@/lib/utils"
+
+function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
-    <div className={clsx("flex flex-col gap-2", className)}>
-      {options.map((option) => {
-        const isChecked = value !== undefined ? value === option.value : undefined;
-        return (
-          <label
-            key={option.value}
-            className={clsx(
-              "inline-flex items-start gap-3 p-3 rounded-md border bg-(--surface) cursor-pointer select-none transition-colors min-h-[44px]",
-              option.disabled && "cursor-not-allowed opacity-60",
-              hasError
-                ? "border-(--negative)"
-                : isChecked
-                ? "border-(--brand) bg-(--brand-tint)/20"
-                : "border-(--line) hover:border-(--ink-soft)"
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={isChecked}
-              defaultChecked={defaultValue === option.value}
-              disabled={option.disabled}
-              onChange={() => onChange?.(option.value)}
-              className="mt-0.5 h-4 w-4 accent-(--brand) focus-visible:outline-2 focus-visible:outline-(--brand)"
-            />
-            <div className="flex flex-col">
-              <span className="text-sm font-medium text-(--ink)">{option.label}</span>
-              {option.hint && (
-                <span className="text-xs text-(--ink-soft) mt-0.5">{option.hint}</span>
-              )}
-            </div>
-          </label>
-        );
-      })}
-    </div>
-  );
+    <RadioGroupPrimitive
+      data-slot="radio-group"
+      className={cn("cn-radio-group grid w-full gap-2", className)}
+      {...props}
+    />
+  )
 }
+
+function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+  return (
+    <RadioPrimitive.Root
+      data-slot="radio-group-item"
+      className={cn(
+        "cn-radio-group-item group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        className
+      )}
+      {...props}
+    >
+      <RadioPrimitive.Indicator
+        data-slot="radio-group-indicator"
+        className="cn-radio-group-indicator flex size-4 items-center justify-center"
+      >
+        <span className="cn-radio-group-indicator-icon absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
+      </RadioPrimitive.Indicator>
+    </RadioPrimitive.Root>
+  )
+}
+
+export { RadioGroup, RadioGroupItem }

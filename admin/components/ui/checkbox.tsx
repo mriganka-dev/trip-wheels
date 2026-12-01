@@ -1,39 +1,29 @@
-import React from "react";
-import clsx from "clsx";
 
-export interface CheckboxProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
-  label?: string;
-  hasError?: boolean;
+
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
+
+import { cn } from "@/lib/utils"
+import { CheckIcon } from "lucide-react"
+
+function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+  return (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(
+        "cn-checkbox peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input transition-colors outline-none group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        className
+      )}
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="cn-checkbox-indicator grid place-content-center text-current transition-none [&>svg]:size-3.5"
+      >
+        <CheckIcon
+        />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  )
 }
 
-export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className, label, id, hasError = false, disabled, ...props }, ref) => {
-    return (
-      <label
-        htmlFor={id}
-        className={clsx(
-          "inline-flex items-center gap-2.5 text-sm select-none cursor-pointer min-h-[44px]",
-          disabled && "cursor-not-allowed opacity-60"
-        )}
-      >
-        <input
-          ref={ref}
-          type="checkbox"
-          id={id}
-          disabled={disabled}
-          className={clsx(
-            "h-5 w-5 rounded border bg-(--surface) text-(--brand)",
-            "accent-(--brand) focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-2",
-            hasError ? "border-(--negative)" : "border-(--line)",
-            className
-          )}
-          {...props}
-        />
-        {label && <span className="text-(--ink)">{label}</span>}
-      </label>
-    );
-  }
-);
-
-Checkbox.displayName = "Checkbox";
+export { Checkbox }

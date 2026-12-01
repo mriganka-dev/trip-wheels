@@ -1,28 +1,18 @@
-import React from "react";
-import clsx from "clsx";
+import * as React from "react"
 
-export interface TextareaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  hasError?: boolean;
+import { cn } from "@/lib/utils"
+
+function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(
+        "cn-textarea flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, hasError = false, disabled, ...props }, ref) => {
-    return (
-      <textarea
-        ref={ref}
-        disabled={disabled}
-        className={clsx(
-          "w-full rounded-md border bg-(--surface) px-3 py-2.5 text-sm text-(--ink) placeholder:text-(--ink-soft)",
-          "transition-colors disabled:cursor-not-allowed disabled:bg-(--paper) disabled:opacity-70",
-          "focus-visible:outline-2 focus-visible:outline-(--brand) focus-visible:outline-offset-1",
-          hasError ? "border-(--negative)" : "border-(--line)",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
-
-Textarea.displayName = "Textarea";
+export { Textarea }
