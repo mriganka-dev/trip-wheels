@@ -25,7 +25,7 @@ const FullLayout: FC<{ children: ReactNode }> = ({ children }) => {
             <div className="flex-1">
               <AccessGate><PwaSetup />{children}</AccessGate>
             </div>
-            <div className="pt-6">
+            <div className="pt-3">
               <Footer />
             </div>
           </div>

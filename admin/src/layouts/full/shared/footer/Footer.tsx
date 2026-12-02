@@ -9,17 +9,6 @@ export default function Footer() {
       <p className="text-sm text-muted-foreground">
         {APP_NAME} {DASHBOARD_NAME}
       </p>
-
-      <div className="flex gap-4">
-        <Link
-          href="https://shadcndashboard.dev/"
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm hover:text-primary text-muted-foreground"
-        >
-          Shadcn Dashboard
-        </Link>
-      </div>
     </div>
   );
 }

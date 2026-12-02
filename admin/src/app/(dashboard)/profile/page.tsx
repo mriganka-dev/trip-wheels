@@ -131,9 +131,9 @@ export default function ProfilePage() {
     <div className="flex flex-col gap-5">
       <BreadcrumbComp title="Your profile" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card>
-          <CardHeader className="border-b border-border flex flex-row items-center justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <Card className="border border-border bg-card">
+          <CardHeader className="border-b border-border min-h-[56px] py-3 flex flex-row items-center justify-between">
             <CardTitle className="text-base">Your profile</CardTitle>
             <Button
               variant="outline"
@@ -145,7 +145,7 @@ export default function ProfilePage() {
             </Button>
           </CardHeader>
 
-          <CardContent className="p-6 flex flex-col gap-5">
+          <CardContent className="p-5 flex flex-col gap-3.5">
             <div className="flex items-center gap-4">
               <Avatar className="h-16 w-16">
                 {user?.avatar?.url && (
@@ -223,8 +223,8 @@ export default function ProfilePage() {
         </Card>
 
         <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader className="border-b border-border">
+          <Card className="border border-border bg-card">
+            <CardHeader className="border-b border-border min-h-[56px] py-3 flex flex-row items-center">
               <CardTitle className="text-base">Change password</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
@@ -274,11 +274,11 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="border-b border-border">
+          <Card className="border border-border bg-card">
+            <CardHeader className="border-b border-border min-h-[56px] py-3 flex flex-row items-center">
               <CardTitle className="text-base">Notification preferences</CardTitle>
             </CardHeader>
-            <CardContent className="p-6 flex flex-col gap-4">
+            <CardContent className="p-5 flex flex-col gap-3">
               <p className="text-xs text-muted-foreground">
                 Alerts about new requests and vehicle confirmations are always sent.
               </p>

@@ -71,14 +71,6 @@ const SidebarLayout = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
               )}
             </div>
           )}
-          <a
-            href="https://shadcndashboard.dev/"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-primary"
-          >
-            Shadcn Dashboard
-          </a>
         </div>
       </SidebarFooter>
     </Sidebar>

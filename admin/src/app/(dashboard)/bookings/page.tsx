@@ -189,7 +189,7 @@ export default function BookingsPage() {
                 setParams({ q: e.target.value || undefined, page: "1" })
               }
               placeholder="Search by customer or booking code"
-              className="pl-9"
+              className="pl-9!"
             />
           </div>
         </CardHeader>
