@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PanelLeft, Search } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronRight, PanelLeft, Search } from "lucide-react";
 import { useSidebar } from "src/components/ui/sidebar";
 import { Button } from "src/components/ui/button";
 import { Input } from "src/components/ui/input";
@@ -18,8 +19,23 @@ const allNavItems = sidebaritems.flatMap((section) => section.items ?? []);
 
 const Header = () => {
   const { toggleSidebar } = useSidebar();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+
+  const matchedNav =
+    allNavItems.find((item) => item.url === pathname) ??
+    allNavItems.find((item) => item.url && item.url !== "/" && pathname.startsWith(item.url));
+  const currentLabel =
+    matchedNav?.name ??
+    (pathname === "/"
+      ? "Today"
+      : pathname
+          .split("/")
+          .filter(Boolean)
+          .pop()
+          ?.replace(/-/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "Today");
 
   const results = query.trim()
     ? allNavItems.filter((item) =>
@@ -28,9 +44,9 @@ const Header = () => {
     : [];
 
   return (
-    <header className={cn("sticky top-0 z-20 bg-background border-b border-border")}>
-      <nav>
-        <div className="mx-auto flex items-center justify-between h-14 px-4">
+    <header className={cn("sticky top-0 z-20 h-14 shrink-0 bg-background border-b border-border")}>
+      <nav className="h-full">
+        <div className="mx-auto flex items-center justify-between h-full px-4">
           <div className="flex gap-2 items-center">
             <div className="block lg:hidden">
               <FullLogo />
@@ -51,6 +67,16 @@ const Header = () => {
               className="h-5 w-px mx-1 bg-border self-center hidden sm:block"
             />
 
+            <div className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground ml-1" aria-label="Breadcrumb">
+              <Link href="/" className="hover:text-foreground transition-colors">
+                Partner
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="font-medium text-foreground">{currentLabel}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
             <div className="relative hidden sm:block w-60">
               <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
@@ -61,7 +87,7 @@ const Header = () => {
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
                 placeholder="Search..."
                 aria-label="Search pages"
-                className="pl-9 h-9 rounded-md bg-background"
+                className="pl-9! h-9 rounded-md bg-background"
               />
               {focused && results.length > 0 && (
                 <div className="absolute left-0 right-0 top-10 z-30 rounded-lg border border-border bg-popover p-1 shadow-md">
@@ -79,9 +105,6 @@ const Header = () => {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="flex items-center gap-1">
             <LightDark />
             <Notifications className="sm:block hidden" />
             <Profile />

@@ -37,7 +37,7 @@ const SidebarLayout = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
       className="sidebar-box **:data-[slot=sidebar-inner]:bg-background **:data-[slot=sidebar-inner]:border **:data-[slot=sidebar-inner]:border-border group-data-[state=collapsed]:hover:shadow-xl"
       side="left"
     >
-      <SidebarHeader className="p-3 group-data-[state=collapsed]:px-2.5 flex flex-row items-center justify-between border-b border-border">
+      <SidebarHeader className="h-14 px-3 group-data-[state=collapsed]:px-2.5 flex flex-row items-center justify-between border-b border-border">
         <FullLogo />
         <Badge className="group-data-[state=collapsed]:hidden" variant="secondary">
           Partner
@@ -45,21 +45,19 @@ const SidebarLayout = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
       </SidebarHeader>
 
       <SidebarContent>
-        <SimpleBar style={{ height: "100%" }}>
-          <SidebarGroup className="flex items-center justify-center group-data-[state=collapsed]:px-2 px-3 py-4">
-            <div className="px-0 group-data-[state=collapsed]:px-0 w-full flex flex-col gap-4">
-              <NavCollapse
-                menu={sidebaritems}
-                className="text-sm"
-                counts={counts}
-                isApproved={isApproved}
-              />
-            </div>
-          </SidebarGroup>
-        </SimpleBar>
+        <SidebarGroup className="flex items-center justify-center group-data-[state=collapsed]:px-2 px-3 py-2">
+          <div className="px-0 group-data-[state=collapsed]:px-0 w-full flex flex-col gap-2">
+            <NavCollapse
+              menu={sidebaritems}
+              className="text-sm"
+              counts={counts}
+              isApproved={isApproved}
+            />
+          </div>
+        </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-border">
+      <SidebarFooter className="px-4 py-2.5 border-t border-border">
         <div className="hide-menu flex flex-col gap-1 text-xs text-muted-foreground">
           {user && (
             <div className="flex items-center justify-between gap-2 pb-1">
@@ -73,14 +71,6 @@ const SidebarLayout = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
               )}
             </div>
           )}
-          <a
-            href="https://shadcndashboard.dev/"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-primary"
-          >
-            Shadcn Dashboard
-          </a>
         </div>
       </SidebarFooter>
     </Sidebar>
