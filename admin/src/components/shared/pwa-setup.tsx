@@ -21,6 +21,33 @@ export function PwaSetup() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [dismissed, setDismissed] = useState(true);
+  const [networkBanner, setNetworkBanner] = useState<"offline" | "online" | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const handleOffline = () => {
+      if (timer) clearTimeout(timer);
+      setNetworkBanner("offline");
+    };
+
+    const handleOnline = () => {
+      setNetworkBanner("online");
+      timer = setTimeout(() => setNetworkBanner(null), 3000);
+    };
+
+    if (!navigator.onLine) {
+      setNetworkBanner("offline");
+    }
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -68,8 +95,12 @@ export function PwaSetup() {
     setDismissed(true);
   };
 
+  const showInstallCard = !dismissed && (Boolean(deferredPrompt) || showIosHint);
+
   return (
-    <Card className="mb-4 border border-border">
+    <>
+      {showInstallCard && (
+        <Card className="mb-4 border border-border">
       <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <p className="text-sm font-semibold">Install the partner app</p>
@@ -100,5 +131,21 @@ export function PwaSetup() {
         </div>
       </CardContent>
     </Card>
+      )}
+
+      {networkBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={
+            networkBanner === "offline"
+              ? "fixed bottom-0 inset-x-0 z-50 bg-zinc-900 text-zinc-100 text-xs font-medium py-1.5 text-center border-t border-zinc-800"
+              : "fixed bottom-0 inset-x-0 z-50 bg-emerald-600 text-white text-xs font-medium py-1.5 text-center"
+          }
+        >
+          {networkBanner === "offline" ? "No Internet connection" : "Back Online"}
+        </div>
+      )}
+    </>
   );
 }
